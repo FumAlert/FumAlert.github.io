@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # FumAlert
 
 *The truth is up in the air.*
@@ -134,3 +135,7 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_SOURCES.md](DATA_SOURCES.md).
 ## Credits
 
 NASA FIRMS and GIBS. European Environment Agency. Copernicus CAMS and Deutscher Wetterdienst through Open-Meteo (CC BY 4.0). OpenStreetMap contributors (ODbL). GeoNames (CC BY 4.0). Leaflet (BSD-2-Clause). Chart.js (MIT). IBM Plex Sans (OFL 1.1).
+=======
+# FumAlert.github.io
+Storage  for the app
+>>>>>>> 95bc1d8cb30a61f24ca3f45990b0f4d5cc76cfb6
