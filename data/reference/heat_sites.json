@@ -1,0 +1,39 @@
+{
+ "source": "Global Energy Monitor wiki",
+ "notes": "Industrial sites that are normally hot. A detection next to one is probably the site itself, but that is an interpretation.",
+ "sites": [
+  {
+   "name": {
+    "ro": "fabrica de ciment Fieni",
+    "en": "Fieni cement plant"
+   },
+   "kind": "cement plant",
+   "lat": 45.121984,
+   "lon": 25.416811,
+   "radius_km": 0.6,
+   "url": "https://www.gem.wiki/Heidelberg_Materials_Romania_Fieni_Cement_Plant"
+  },
+  {
+   "name": {
+    "ro": "fabrica de ciment Medgidia",
+    "en": "Medgidia cement plant"
+   },
+   "kind": "cement plant",
+   "lat": 44.240612,
+   "lon": 28.31096,
+   "radius_km": 0.6,
+   "url": "https://www.gem.wiki/ROMCIM_Medgidia_Cement_Plant"
+  },
+  {
+   "name": {
+    "ro": "fabrica de ciment Chișcădaga",
+    "en": "Chișcădaga cement plant"
+   },
+   "kind": "cement plant",
+   "lat": 45.954915,
+   "lon": 22.867672,
+   "radius_km": 0.6,
+   "url": "https://www.gem.wiki/Heidelberg_Materials_Romania_Chi%C8%99c%C4%83daga_Cement_Plant"
+  }
+ ]
+}

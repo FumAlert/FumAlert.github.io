@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="FumAlert: satellite fire map of Romania">FumAlert: harta incendiilor din România, văzute din satelit</title>
+<meta name="description" content="Anomalii termice detectate din satelit în România, din date NASA FIRMS, pe o hartă interactivă." data-en-content="Satellite-detected thermal anomalies in Romania, from NASA FIRMS, on an interactive map.">
+<meta name="theme-color" content="#0d1519">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#map"><img src="assets/icon.svg" alt="" width="26" height="26"><span><strong>FumAlert</strong><small data-en="The truth is up in the air.">Adevărul plutește în aer.</small></span></a>
+  <nav aria-label="Meniu principal" data-en-aria-label="Main">
+    <a href="#map" data-en="Live Map">Harta live</a>
+    <a href="#sources" data-en="Data Sources">Surse de date</a>
+    <a href="#about" data-en="About">Despre</a>
+    <a class="wide" href="#privacy" data-en="Privacy">Confidențialitate</a>
+    <span class="languages" role="group" aria-label="Limba" data-en-aria-label="Language">
+      <button type="button" data-lang="ro" lang="ro" title="Română">RO</button>
+      <button type="button" data-lang="en" lang="en" title="English">EN</button>
+    </span>
+  </nav>
+</header>
+
+<main>
+  <section id="view-map" class="view" aria-label="Harta live" data-en-aria-label="Live map">
+    <div id="map"></div>
+
+    <form id="search" class="search" role="search" autocomplete="off">
+      <label class="sr-only" for="search-input" data-en="Search for a place in Romania">Caută un loc în România</label>
+      <input id="search-input" type="search" placeholder="Caută un oraș, un sat sau o adresă" data-en-placeholder="Search a town, village or address" aria-controls="search-results" enterkeyhint="search">
+      <ul id="search-results" hidden></ul>
+    </form>
+
+    <aside id="panel" class="panel" aria-label="Filtre și detecții" data-en-aria-label="Filters and detections">
+      <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-body">
+        <span id="count" class="count" aria-live="polite" data-en="Loading">Se încarcă</span>
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+      <div id="panel-body" class="panel-body">
+        <p id="summary" class="summary"></p>
+        <p id="notice" class="notice" hidden></p>
+
+        <fieldset>
+          <legend data-en="Period">Perioada</legend>
+          <div class="segments" id="periods">
+            <label><input type="radio" name="period" value="24"><span>24 h</span></label>
+            <label><input type="radio" name="period" value="48"><span>48 h</span></label>
+            <label><input type="radio" name="period" value="168" checked><span data-en="7 days">7 zile</span></label>
+            <label><input type="radio" name="period" value="720"><span data-en="30 days">30 zile</span></label>
+            <label><input type="radio" name="period" value="custom"><span data-en="Dates">Interval</span></label>
+          </div>
+          <div id="custom" class="custom" hidden>
+            <label><span data-en="From">De la</span> <input type="date" id="from"></label>
+            <label><span data-en="To">Până la</span> <input type="date" id="to"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-en="Area">Zona</legend>
+          <select id="area" aria-label="Zona" data-en-aria-label="Area"></select>
+        </fieldset>
+
+        <fieldset>
+          <legend data-en="Detection confidence">Încrederea detecției</legend>
+          <div class="checks" id="confidence"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-en="Instrument">Instrument</legend>
+          <div class="checks" id="sensors"></div>
+        </fieldset>
+
+        <fieldset id="air">
+          <legend data-en="Air quality and wind">Calitatea aerului și vântul</legend>
+          <div class="checks">
+            <label><input type="checkbox" value="stations"><span class="band station-sample"></span><span data-en="Stations, measured">Stații, măsurat</span></label>
+            <label><input type="checkbox" value="model"><span class="band model-sample"></span><span data-en="Air from the CAMS model, estimated">Aer din modelul CAMS, estimat</span></label>
+            <label><input type="checkbox" value="wind"><svg class="wind-sample" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-7 0H7M2 -5L7 0L2 5"/></svg><span data-en="Wind, estimated">Vânt, estimat</span></label>
+          </div>
+          <div class="air-options" hidden>
+            <label class="option"><span data-en="Hour of the estimates">Ora estimărilor</span> <select class="hours"></select></label>
+            <label class="option"><span data-en="Pollutant">Poluant</span> <select class="pollutant"></select></label>
+            <div class="bands"></div>
+            <div id="air-note" class="air-note" aria-live="polite"></div>
+          </div>
+        </fieldset>
+
+        <div class="size-legend" role="group" aria-label="Mărimea marcajului arată puterea radiativă a focului" data-en-aria-label="Marker size shows fire radiative power">
+          <span class="legend-title" data-en="Fire radiative power (MW)">Puterea radiativă a focului (MW)</span>
+          <div id="sizes"></div>
+        </div>
+
+        <h2 data-en="Latest detections">Cele mai recente detecții</h2>
+        <ol id="latest" class="latest"></ol>
+      </div>
+    </aside>
+  </section>
+
+  <section id="view-sources" class="view page" hidden aria-label="Surse de date" data-en-aria-label="Data sources">
+    <article lang="ro">
+      <h1>Surse de date</h1>
+      <p>Tot ce apare pe hartă provine din sursele de mai jos. Fiecare este colectată separat, astfel încât una poate cădea fără să le oprească pe celelalte.</p>
+      <h2>Anomalii termice din satelit: NASA FIRMS</h2>
+      <p class="tag-line"><span class="tag">Observat</span> Detectate de instrumente aflate pe sateliți, neverificate la sol.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Flux</th><th>Dimensiune pixel</th><th>Cea mai nouă observație primită</th><th>Ultima colectare</th><th>Stare</th></tr></thead>
+        <tbody class="source-rows"></tbody>
+      </table></div>
+      <p class="source-route"></p>
+      <p>Folosim date din <a href="https://firms.modaps.eosdis.nasa.gov/">Fire Information for Resource Management System (FIRMS)</a>, serviciul NASA pentru monitorizarea incendiilor, parte a Earth Science Data and Information System (ESDIS).</p>
+      <h2>Hartă și localități</h2>
+      <ul>
+        <li>Harta străzilor, limitele județelor și căutarea de adrese: <a href="https://www.openstreetmap.org/copyright">© contribuitorii OpenStreetMap</a>, ODbL.</li>
+        <li>Numele localităților: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.</li>
+        <li>Știri: căutate manual, cu link în fiecare marcaj. Localizarea fabricilor de ciment: <a href="https://www.gem.wiki/">Global Energy Monitor</a>.</li>
+        <li>Imaginea zilnică din satelit: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>, VIIRS pe NOAA-20.</li>
+      </ul>
+      <h2>Calitatea aerului la stații: Agenția Europeană de Mediu</h2>
+      <p class="tag-line"><span class="tag">Măsurat</span> Medii orare de la stațiile rețelei naționale, raportate de România și neverificate încă.</p>
+      <p class="stations-state"></p>
+      <p>Datele ajung aici prin <a href="https://eeadmz1-downloads-webapp.azurewebsites.net/">serviciul de descărcare al agenției</a>. Când România nu trimite date noi, harta păstrează ultimele valori și le arată ca vechi. Pentru date la zi, vezi <a href="https://www.calitateaer.ro/">calitateaer.ro</a>, site-ul rețelei naționale.</p>
+      <p>Culorile urmează <a href="https://airindex.eea.europa.eu/">indicele european de calitate a aerului</a>, calculat pentru fiecare poluant în parte.</p>
+      <h2>Calitatea aerului din model: Copernicus CAMS</h2>
+      <p class="tag-line"><span class="tag modelled">Modelat</span> Calculat, nu măsurat. O celulă a modelului are circa 11 km.</p>
+      <p class="model-state"></p>
+      <p>Date CAMS European air quality forecasts, ENSEMBLE, de la <a href="https://atmosphere.copernicus.eu/">Copernicus Atmosphere Monitoring Service</a>, prin <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0. Valorile sunt rotunjite, iar CO este convertit în mg/m³.</p>
+      <h2>Vânt, temperatură și umiditate: modelul ICON-EU</h2>
+      <p class="tag-line"><span class="tag modelled">Modelat</span> Calculat, nu măsurat. O celulă a modelului are circa 6,5 km.</p>
+      <p class="wind-state"></p>
+      <p>Date de la <a href="https://www.dwd.de/">Deutscher Wetterdienst</a>, serviciul meteorologic german, prin <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a>. Valorile sunt rotunjite.</p>
+      <p>Direcția fumului este estimarea noastră, calculată din vântul de la ora detecției. Nu vine de la un serviciu de prognoză a fumului.</p>
+    </article>
+    <article lang="en" hidden>
+      <h1>Data sources</h1>
+      <p>Everything on the map comes from the sources below. Each one is collected separately, so one can fail without stopping the others.</p>
+      <h2>Satellite thermal anomalies: NASA FIRMS</h2>
+      <p class="tag-line"><span class="tag">Observed</span> Detected by satellite instruments, not verified on the ground.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Stream</th><th>Pixel size</th><th>Newest observation received</th><th>Last collected</th><th>Status</th></tr></thead>
+        <tbody class="source-rows"></tbody>
+      </table></div>
+      <p class="source-route"></p>
+      <p>We acknowledge the use of data from NASA's <a href="https://firms.modaps.eosdis.nasa.gov/">Fire Information for Resource Management System (FIRMS)</a>, part of NASA's Earth Science Data and Information System (ESDIS).</p>
+      <h2>Map and places</h2>
+      <ul>
+        <li>Street map, county boundaries and address search: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL.</li>
+        <li>Settlement names: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.</li>
+        <li>News reports: found by hand, linked in each marker. Locations of cement plants: <a href="https://www.gem.wiki/">Global Energy Monitor</a>.</li>
+        <li>Daily satellite image: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>, VIIRS on NOAA-20.</li>
+      </ul>
+      <h2>Air quality at stations: European Environment Agency</h2>
+      <p class="tag-line"><span class="tag">Measured</span> Hourly means from the national network's stations, reported by Romania and not verified yet.</p>
+      <p class="stations-state"></p>
+      <p>The data comes through the agency's <a href="https://eeadmz1-downloads-webapp.azurewebsites.net/">download service</a>. When Romania sends no new data, the map keeps the last values and shows them as old. For current data, see <a href="https://www.calitateaer.ro/">calitateaer.ro</a>, the national network's site.</p>
+      <p>Colours follow the <a href="https://airindex.eea.europa.eu/">European Air Quality Index</a>, worked out for each pollutant separately.</p>
+      <h2>Air quality from a model: Copernicus CAMS</h2>
+      <p class="tag-line"><span class="tag modelled">Modelled</span> Calculated, not measured. A model cell is about 11 km wide.</p>
+      <p class="model-state"></p>
+      <p>CAMS European air quality forecasts, ENSEMBLE data, from the <a href="https://atmosphere.copernicus.eu/">Copernicus Atmosphere Monitoring Service</a>, through <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0. Values are rounded, and CO is converted to mg/m³.</p>
+      <h2>Wind, temperature and humidity: the ICON-EU model</h2>
+      <p class="tag-line"><span class="tag modelled">Modelled</span> Calculated, not measured. A model cell is about 6.5 km wide.</p>
+      <p class="wind-state"></p>
+      <p>Data from the <a href="https://www.dwd.de/">Deutscher Wetterdienst</a>, Germany's weather service, through <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Values are rounded.</p>
+      <p>The smoke direction is our own estimate, worked out from the wind at the hour of the detection. It doesn't come from a smoke forecasting service.</p>
+    </article>
+  </section>
+
+  <section id="view-about" class="view page" hidden aria-label="Despre" data-en-aria-label="About">
+    <article lang="ro">
+      <h1>Despre FumAlert</h1>
+      <p>FumAlert arată unde au detectat sateliții căldură la sol în România, cu accent pe București, Ilfov, Sintești și Vidra.</p>
+      <h2>Ce înseamnă un marcaj</h2>
+      <p>Un marcaj este o <strong>anomalie termică detectată din satelit</strong>: un pixel mult mai fierbinte decât zona din jur. Poate fi un incendiu, dar și o instalație industrială, o faclă de gaze sau o detecție falsă. Satelitul nu poate spune ce arde, așa că FumAlert nu etichetează niciodată o detecție drept ardere de deșeuri sau de anvelope.</p>
+      <h2>Știri și cauze</h2>
+      <p>Când găsim o știre care se potrivește cu o detecție ca loc și moment, marcajul o arată, cu linkuri. O potrivire puternică înseamnă cel mult 2 km față de locul din știre și cel mult 2 ore față de incendiul relatat. O potrivire posibilă înseamnă cel mult 5 km și 12 ore. Potrivirea arată doar că cele două se leagă ca loc și timp. Nu dovedește că satelitul a văzut chiar acel incendiu.</p>
+      <p>Cauza apare numai dacă o precizează știrea, împreună cu cine a declarat-o. Detecțiile de lângă o fabrică de ciment sunt marcate ca sursă de căldură cunoscută. Dacă nu găsim nimic, marcajul spune că nu se cunoaște cauza.</p>
+      <h2>Ce poate scăpa hărții</h2>
+      <ul>
+        <li>Acești sateliți trec de câteva ori pe zi. Un incendiu care începe și se stinge între două treceri nu este văzut.</li>
+        <li>Norii ascund incendiile, iar focurile mici sau slabe pot fi imposibil de detectat. O hartă goală nu dovedește că nu a ars nimic.</li>
+        <li>Datele sosesc de obicei la câteva ore după trecere, nu în timp real.</li>
+        <li>Marcajul se află în centrul unui pixel de circa 375 m pentru VIIRS și 1 km pentru MODIS, mai mare spre marginea zonei văzute de satelit. Sursa de căldură poate fi oriunde în interiorul lui. Selectează un marcaj pentru a vedea zona aproximativă.</li>
+      </ul>
+      <h2>Încrederea</h2>
+      <p>Încrederea arată cât de sigur este algoritmul că pixelul era neobișnuit de fierbinte. Nu spune nimic despre cauză. MODIS publică valori de la 0 la 100%, afișate aici ca scăzută (sub 30), nominală (de la 30 la 79) și ridicată (de la 80).</p>
+      <h2>Măsurat și modelat</h2>
+      <p>Pătratele sunt stații care măsoară aerul. Zonele colorate vin dintr-un model și sunt estimări. Le ținem separate, pentru că un model nu vede un incendiu mic. O valoare ridicată lângă o detecție nu dovedește că incendiul a cauzat-o: traficul, încălzirea și vremea contează și ele.</p>
+      <h2>Vântul și fumul</h2>
+      <p>Pentru fiecare detecție arătăm vântul estimat la acea oră și, dacă bătea destul de tare, zona galbenă spre care ar fi putut merge fumul. Zona are 30° de fiecare parte a direcției vântului, o marjă aleasă de noi. Nu dovedește că a existat fum, că a ajuns undeva sau că un miros vine de la acel loc. Fumul care se ridică poate urma alt vânt decât cel de lângă sol.</p>
+      <h2>Nu este un serviciu de urgență</h2>
+      <p>Dacă vezi un incendiu, sună la <a href="tel:112">112</a>.</p>
+      <h2>Confidențialitate</h2>
+      <p>Site-ul nu are conturi, cookie-uri sau instrumente de urmărire. Pagina de <a href="#privacy">confidențialitate</a> explică ce date ajung la alte servicii, ce drepturi ai și cum ceri eliminarea unei informații.</p>
+    </article>
+    <article lang="en" hidden>
+      <h1>About FumAlert</h1>
+      <p>FumAlert shows where satellites have detected heat on the ground in Romania, with a focus on Bucharest, Ilfov, Sintești and Vidra.</p>
+      <h2>What a marker means</h2>
+      <p>A marker is a <strong>satellite thermal anomaly</strong>: a pixel that was much hotter than its surroundings. It may be a fire, and it may also be a hot industrial site, a gas flare or a false detection. The satellite can't tell what is burning, so FumAlert never labels a detection as waste or tyre burning.</p>
+      <h2>News reports and causes</h2>
+      <p>Where we find a news report that fits a detection in place and time, the marker shows it with links. A strong match is within 2 km of the reported place and 2 hours of the reported fire. A possible match is within 5 km and 12 hours. A match means the two fit together. It doesn't prove that the satellite saw that fire.</p>
+      <p>A cause appears only if the report gives one, together with who said so. Detections next to a cement plant are marked as a known hot site. If we find nothing, the marker says that the cause is unknown.</p>
+      <h2>What the map can miss</h2>
+      <ul>
+        <li>These satellites pass a few times a day. A fire that starts and ends between passes isn't seen.</li>
+        <li>Clouds hide fires, and small or cool fires may be too weak to detect. An empty map doesn't prove that nothing burned.</li>
+        <li>Data usually arrives within a few hours of the pass, not live.</li>
+        <li>The marker sits at the centre of a pixel about 375 m wide for VIIRS and 1 km for MODIS, and wider at the edge of the satellite's view. The heat source can be anywhere inside it. Select a marker to see the approximate area.</li>
+      </ul>
+      <h2>Confidence</h2>
+      <p>Confidence describes how sure the detection algorithm is that the pixel was unusually hot. It says nothing about the cause. MODIS publishes 0 to 100%, shown here as low (under 30), nominal (30 to 79) and high (80 or more).</p>
+      <h2>Measured and modelled</h2>
+      <p>Squares are stations that measure the air. Shaded areas come from a model and are estimates. We keep them apart, because a model can't see a small fire. A high value near a detection doesn't prove that the fire caused it: traffic, heating and weather matter too.</p>
+      <h2>Wind and smoke</h2>
+      <p>For each detection we show the estimated wind at that hour and, if it was strong enough, a yellow area where smoke could have gone. The area reaches 30° to each side of the wind direction, a margin we chose. It doesn't prove that there was smoke, that it reached any place or that a smell came from there. Smoke that rises can follow a different wind from the one near the ground.</p>
+      <h2>Not an emergency service</h2>
+      <p>If you see a fire, call <a href="tel:112">112</a>.</p>
+      <h2>Privacy</h2>
+      <p>There are no accounts, cookies or trackers. The <a href="#privacy">privacy page</a> explains which data reaches other services, what your rights are and how to ask for something to be removed.</p>
+    </article>
+  </section>
+  <section id="view-privacy" class="view page" hidden aria-label="Confidențialitate" data-en-aria-label="Privacy">
+    <article lang="ro">
+      <h1>Confidențialitate</h1>
+      <p>FumAlert nu are conturi, cookie-uri, reclame sau statistici de trafic. Nu primim și nu păstrăm date despre vizitatori. Totuși, câteva servicii externe îți văd adresa IP, pentru că browserul se conectează direct la ele.</p>
+      <p class="fine">Ultima actualizare: 22 decembrie 2026.</p>
+      <h2>Cine răspunde de site</h2>
+      <p class="operator"></p>
+      <h2>Ce date ajung la alte servicii</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Când</th><th>Cine primește</th><th>Ce primește</th></tr></thead>
+        <tbody>
+          <tr><td>Deschizi site-ul</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a>, care găzduiește site-ul</td><td>Adresa IP, pe care GitHub o înregistrează din motive de securitate, și datele tehnice trimise de browser</td></tr>
+          <tr><td>Se afișează harta străzilor</td><td><a href="https://osmfoundation.org/wiki/Privacy_Policy">Fundația OpenStreetMap</a> și rețeaua ei de servere</td><td>Adresa IP, tipul browserului, adresa acestui site și zona de hartă pe care o vezi</td></tr>
+          <tr><td>Cauți ceva ce nu există în lista noastră de localități și apeși Enter</td><td>Nominatim, serviciul de căutare al Fundației OpenStreetMap</td><td>Textul căutat și datele de mai sus</td></tr>
+          <tr><td>Alegi stratul „Imagine din satelit”</td><td><a href="https://www.nasa.gov/privacy">NASA</a>, agenție publică din SUA</td><td>Adresa IP, tipul browserului, adresa acestui site și zona de hartă pe care o vezi</td></tr>
+        </tbody>
+      </table></div>
+      <p>Cât scrii în căsuța de căutare, sugestiile vin din lista noastră și nimic nu pleacă din browser. Nu îți cerem locația.</p>
+      <p>Aceste servicii decid singure cum folosesc și cât păstrează datele primite. Detaliile sunt în politicile lor. Linkurile către știri și alte site-uri se deschid numai dacă le apeși, iar acolo se aplică regulile acelor site-uri.</p>
+      <h2>De ce și în ce temei</h2>
+      <p>Fără aceste conexiuni, site-ul și harta nu pot fi afișate. Temeiul este interesul legitim de a oferi publicului o hartă funcțională și sigură despre incendii, conform art. 6 alin. (1) lit. f) din <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=ro">GDPR</a>. Nu ești obligat să ne dai date și nu luăm decizii automate despre tine.</p>
+      <h2>Date care ies din Uniunea Europeană</h2>
+      <ul>
+        <li>GitHub poate prelucra date în SUA. Compania declară că este certificată în <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Cadrul UE-SUA privind confidențialitatea datelor</a>.</li>
+        <li>Fundația OpenStreetMap păstrează date în Regatul Unit și în Țările de Jos. Pentru Regatul Unit există o <a href="https://europa.eu/newsroom/ecpc-failover/pdf/ip-25-3059_en.pdf">decizie a Comisiei Europene</a> care recunoaște un nivel de protecție adecvat. Imaginile hărții pot veni de la un server din altă țară.</li>
+        <li>NASA se află în SUA și nu face parte din acest cadru. Browserul se conectează la NASA numai dacă alegi stratul cu imaginea din satelit.</li>
+      </ul>
+      <h2>Ce rămâne în browserul tău</h2>
+      <p>Dacă schimbi limba, alegerea se salvează în browser, sub numele <code>lang</code>, până când ștergi datele site-ului. Nu ajunge la noi. Este necesară pentru o funcție cerută de tine, așa că legea nu impune un banner de consimțământ (art. 4 alin. (6) din <a href="https://legeaz.net/legea-506-2004-prelucrare-date-caracter-personal/articolul-4">Legea 506/2004</a>).</p>
+      <h2>Dacă ne scrii</h2>
+      <p>Folosim adresa ta și mesajul numai ca să îți răspundem. Le ștergem la cel mult 12 luni după încheierea discuției, dacă legea nu ne cere să le păstrăm mai mult.</p>
+      <h2>Oameni și locuri de pe hartă</h2>
+      <p>Un marcaj arată o zonă, nu o persoană sau o casă anume. Nu publicăm numele, adresele sau fotografiile persoanelor private și nu spunem că cineva a provocat un incendiu. Știrile apar cu localitatea, un rezumat scurt și linkuri către publicații.</p>
+      <p>Dacă o informație de aici te privește, este greșită sau îți face rău, scrie-ne și spune despre ce marcaj este vorba. O verificăm și o corectăm sau o eliminăm când este cazul. Articolul original poate fi modificat doar de publicația care l-a scris.</p>
+      <h2>Drepturile tale</h2>
+      <p>Poți cere acces la datele tale, corectarea, ștergerea sau restricționarea folosirii lor. Răspundem în cel mult o lună. Nu avem o listă a vizitatorilor, deci pentru datele înregistrate de GitHub, OpenStreetMap sau NASA trebuie să te adresezi și lor.</p>
+      <p><strong>Ai dreptul să te opui</strong> oricând prelucrării bazate pe interesul legitim, din motive legate de situația ta.</p>
+      <p>Poți depune o plângere la <a href="https://www.dataprotection.ro/">Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal</a> (ANSPDCP), B-dul G-ral Gheorghe Magheru 28-30, Sector 1, București, <a href="mailto:anspdcp@dataprotection.ro">anspdcp@dataprotection.ro</a>.</p>
+    </article>
+    <article lang="en" hidden>
+      <h1>Privacy</h1>
+      <p>FumAlert has no accounts, cookies, adverts or visitor statistics. We don't receive or keep data about visitors. A few outside services do see your IP address, because your browser connects to them directly.</p>
+      <p class="fine">Last updated: 22 December 2026.</p>
+      <h2>Who is responsible for this site</h2>
+      <p class="operator"></p>
+      <h2>Which data reaches other services</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>When</th><th>Who receives it</th><th>What they receive</th></tr></thead>
+        <tbody>
+          <tr><td>You open the site</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a>, which hosts the site</td><td>Your IP address, which GitHub logs for security, and the technical data your browser sends</td></tr>
+          <tr><td>The street map is shown</td><td>The <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation</a> and its server network</td><td>Your IP address, browser type, the address of this site and the map area you are viewing</td></tr>
+          <tr><td>You search for something that isn't in our list of places and press Enter</td><td>Nominatim, the OpenStreetMap Foundation's search service</td><td>The text you searched for and the data above</td></tr>
+          <tr><td>You choose the "Satellite image" layer</td><td><a href="https://www.nasa.gov/privacy">NASA</a>, a US public agency</td><td>Your IP address, browser type, the address of this site and the map area you are viewing</td></tr>
+        </tbody>
+      </table></div>
+      <p>While you type in the search box, suggestions come from our own list and nothing leaves your browser. We don't ask for your location.</p>
+      <p>These services decide for themselves how they use the data and how long they keep it. Their policies have the details. Links to news and other sites open only if you select them, and those sites' own rules apply there.</p>
+      <h2>Why, and on what legal basis</h2>
+      <p>The site and the map can't be shown without these connections. The legal basis is our legitimate interest in offering the public a working and secure map about fires, under Article 6(1)(f) of the <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=en">GDPR</a>. You don't have to give us any data, and we make no automated decisions about you.</p>
+      <h2>Data that leaves the European Union</h2>
+      <ul>
+        <li>GitHub may process data in the US. The company states that it is certified under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">EU-US Data Privacy Framework</a>.</li>
+        <li>The OpenStreetMap Foundation keeps data in the United Kingdom and the Netherlands. A <a href="https://europa.eu/newsroom/ecpc-failover/pdf/ip-25-3059_en.pdf">European Commission decision</a> recognises the United Kingdom's protection as adequate. Map images may come from a server in another country.</li>
+        <li>NASA is in the US and isn't part of that framework. Your browser connects to NASA only if you choose the satellite image layer.</li>
+      </ul>
+      <h2>What stays in your browser</h2>
+      <p>If you switch language, your choice is saved in your browser under the name <code>lang</code> until you clear the site's data. It isn't sent to us. It is needed for something you asked for, so the law doesn't require a consent banner (Article 4(6) of Romanian <a href="https://legeaz.net/legea-506-2004-prelucrare-date-caracter-personal/articolul-4">Law 506/2004</a>).</p>
+      <h2>If you write to us</h2>
+      <p>We use your address and message only to answer you. We delete them at most 12 months after the conversation ends, unless the law requires us to keep them longer.</p>
+      <h2>People and places on the map</h2>
+      <p>A marker shows an area, not a person or a particular house. We don't publish names, addresses or photos of private individuals, and we don't say that someone caused a fire. News reports appear with the settlement, a short summary and links to the publications.</p>
+      <p>If something here is about you, is wrong or harms you, write to us and say which marker it concerns. We will check it and correct or remove it where appropriate. Only the publication that wrote the original article can change it.</p>
+      <h2>Your rights</h2>
+      <p>You can ask for access to your data, and for it to be corrected, deleted or restricted. We answer within one month. We have no list of visitors, so for data logged by GitHub, OpenStreetMap or NASA you also need to contact them.</p>
+      <p><strong>You have the right to object</strong> at any time to processing based on legitimate interest, for reasons related to your situation.</p>
+      <p>You can complain to the Romanian data protection authority, <a href="https://www.dataprotection.ro/">ANSPDCP</a>, B-dul G-ral Gheorghe Magheru 28-30, Sector 1, Bucharest, <a href="mailto:anspdcp@dataprotection.ro">anspdcp@dataprotection.ro</a>.</p>
+    </article>
+  </section>
+</main>
+<noscript><p class="noscript">FumAlert are nevoie de JavaScript pentru a afișa harta. <span lang="en">FumAlert needs JavaScript to draw the map.</span></p></noscript>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Fails once a day when no satellite data has arrived for 24 hours.
+# GitHub then emails the person who set up the schedule.
+name: Data health
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash pipeline/data_branch.sh restore
+      - run: python3 -m pipeline.check_fresh

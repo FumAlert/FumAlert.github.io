@@ -1,0 +1,120 @@
+# Collects fire, air quality and wind data and publishes the site, about every 15 minutes.
+# Setup steps are in README.md, "Publish on GitHub Pages".
+name: Update and publish
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *" # UTC. GitHub may delay or skip runs
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "History: first day, YYYY-MM-DD (needs FIRMS_MAP_KEY)"
+        required: false
+      end:
+        description: "History: last day, YYYY-MM-DD"
+        required: false
+
+permissions:
+  contents: write # the fire-data branch
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # A push or manual run fails when setup is unfinished. Scheduled runs only
+      # leave a note, so that nobody gets a failure email every 15 minutes.
+      - name: Check the setup
+        id: setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          problems=0
+          python3 -m pipeline.check_publish || problems=1
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type) || source=off
+          if [ "$source" != workflow ]; then
+            echo "Settings, Pages, Source must be 'GitHub Actions'."
+            problems=1
+          fi
+          if [ "$problems" = 0 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            echo "::notice::Nothing was published: the setup is not finished. See this step's log."
+          else
+            echo "::error::Nothing was published: the setup is not finished. See this step's log."
+            exit 1
+          fi
+
+      - name: Test
+        if: steps.setup.outputs.ready && github.event_name != 'schedule'
+        run: |
+          python3 -m unittest
+          node --test tests/*.test.mjs
+
+      - name: Restore collected data
+        if: steps.setup.outputs.ready
+        run: bash pipeline/data_branch.sh restore
+
+      # If FIRMS is down, the site is still published and shows how old its data is.
+      # A failed history download stops the run instead.
+      - name: Collect fire data
+        if: steps.setup.outputs.ready
+        continue-on-error: ${{ !inputs.start }}
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: python3 -m pipeline.collect_fires ${START:+"--start=$START"} ${END:+"--end=$END"}
+
+      # Each source fails on its own: the others and the site carry on.
+      - name: Collect air quality measurements
+        if: steps.setup.outputs.ready
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyarrow
+          "$RUNNER_TEMP/venv/bin/python" -m pipeline.collect_measurements
+
+      - name: Collect modelled air quality
+        if: steps.setup.outputs.ready
+        continue-on-error: true
+        run: python3 -m pipeline.collect_model
+
+      - name: Collect modelled wind
+        if: steps.setup.outputs.ready
+        continue-on-error: true
+        run: python3 -m pipeline.collect_weather
+
+      - name: Save collected data
+        if: steps.setup.outputs.ready
+        run: bash pipeline/data_branch.sh save
+
+      - name: Gather the public files
+        if: steps.setup.outputs.ready
+        run: |
+          mkdir _site
+          cp -r index.html assets css data js vendor _site/
+
+      - uses: actions/configure-pages@v6
+        if: steps.setup.outputs.ready
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.setup.outputs.ready
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5
+        id: deployment
+        if: steps.setup.outputs.ready

@@ -1,0 +1,59 @@
+{
+ "notes": "Researched by hand. start is the first published report and end is when the fire was reported out, unless the article gives better times. Reports are matched to detections by place and time in js/context.js. A match shows that a report and a detection fit together. It does not prove a cause.",
+ "reports": [
+  {
+   "id": "ditesti-2026-12-21",
+   "what": {
+    "ro": "incendiu la locuințe",
+    "en": "house fire"
+   },
+   "summary": {
+    "ro": "Patru locuințe au ars în Dițești, Filipeștii de Pădure, pe circa 250 m². Incendiul a fost anunțat ca fiind sub control la 13:35 și stins la 15:27.",
+    "en": "Four homes burned over about 250 m² in Dițești, Filipeștii de Pădure. The fire was reported under control at 13:35 and out by 15:27."
+   },
+   "cause": null,
+   "cause_source": null,
+   "place": "Dițești",
+   "lat": 44.9799,
+   "lon": 25.7265,
+   "start": "2026-12-21T11:33:00Z",
+   "end": "2026-12-21T13:27:00Z",
+   "links": [
+    {
+     "publisher": "Observatorul Prahovean",
+     "title": "Incendiu de amploare la Dițești. Flăcările au cuprins patru locuințe",
+     "published_at": "2026-12-21T11:33:00Z",
+     "url": "https://www.observatorulph.ro/eveniment/2807958-incendiu-de-amploare-la-ditesti-flacarile-au-cuprins-patru-locuinte"
+    },
+    {
+     "publisher": "PHonline",
+     "title": "Incendiu puternic în Dițesti. Două grupuri de case mistuite de flăcări",
+     "published_at": "2026-12-21T15:05:00Z",
+     "url": "https://phonline.ro/incendiu-puternic-in-ditesti-doua-grupuri-de-case-mistuite-de-flacari/"
+    }
+   ]
+  }
+ ],
+ "searched_at": "2026-12-22T09:15:00Z",
+ "searched_detections": [
+  "a4ebbe6df3a7",
+  "462c76d41276",
+  "79ab05381ed1",
+  "5cefab1beeda",
+  "4b27f066c6aa",
+  "6fe6b4554fc1",
+  "044270d17fca",
+  "54f4f877c150",
+  "89fe2ba31320",
+  "8ae7f9d5e292",
+  "c998cb968bb4",
+  "cece6a85413f",
+  "b709a63a85aa",
+  "38015590eb4c",
+  "8f02b6a7b872",
+  "0c7c8ad42b0d",
+  "4a96c8531c84",
+  "06a1f7dcc7a7",
+  "56f99a00eb42"
+ ]
+}

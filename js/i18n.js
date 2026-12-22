@@ -1,0 +1,207 @@
+// Romanian is the main language. English is the second one.
+// Page text lives in index.html: Romanian as content, English in data-en attributes
+// (or in the matching <article lang="en">). Text made by JavaScript lives here.
+const STRINGS = {
+  loading: ['Se încarcă', 'Loading'],
+  detections: [{ one: '{n} detecție termică', few: '{n} detecții termice', other: '{n} de detecții termice' }, { one: '{n} thermal detection', other: '{n} thermal detections' }],
+  chooseDates: ['Alege date valide', 'Choose valid dates'],
+  chooseDatesHelp: ['Prima dată nu poate fi după ultima.', 'The first date must not be after the last one.'],
+  collected: ['Date colectate la {time}.', 'Collected {time}, Romanian time.'],
+  noData: ['Nu au fost colectate încă date satelitare.', 'No satellite data has been collected yet.'],
+  stale: ['Ultima colectare a datelor: {ago}. Detecțiile mai noi nu apar pe hartă.', 'Data was last collected {ago}. Newer detections are not shown.'],
+  gap: ['Nu avem date pentru toată perioada aleasă, deci pot lipsi detecții.', 'We have not collected data for this whole period, so detections may be missing.'],
+  failing: ['Ultima colectare a eșuat pentru: {list}.', 'The last collection failed for: {list}.'],
+  allHidden: ['Toate detecțiile de aici sunt ascunse de filtrele de mai sus.', 'All detections here are hidden by the filters above.'],
+  empty: ['Nicio detecție în această perioadă și zonă. Norii și pauzele dintre treceri pot ascunde incendii.', 'No detections in this period and area. Clouds and the gaps between passes can hide fires.'],
+  loadError: ['Datele nu s-au încărcat', 'Fire data did not load'],
+  loadErrorHelp: ['Verifică conexiunea, apoi reîncarcă pagina.', 'Check your connection, then reload the page.'],
+  never: ['Niciodată', 'Never'],
+  none: ['Niciuna', 'None'],
+  working: ['Funcționează', 'Working'],
+  failed: ['A eșuat. Detalii tehnice, în engleză: {error}', 'Failed. {error}'],
+  stored: ['Total stocat: {count}. Cea mai recentă: {time}. Sursa colectării: {route}.', '{count} stored. The latest is from {time}, Romanian time. Collected through: {route}.'],
+  storedNone: ['Nicio detecție stocată încă. Sursa colectării: {route}.', 'No detections stored yet. Collected through: {route}.'],
+  routePublic: ['fișierele publice FIRMS pe 7 zile', 'FIRMS public 7-day files'],
+  routeApi: ['API-ul FIRMS', 'FIRMS Area API'],
+  minutesAgo: [{ one: 'acum {n} minut', few: 'acum {n} minute', other: 'acum {n} de minute' }, '{n} min ago'],
+  hoursAgo: [{ one: 'acum {n} oră', few: 'acum {n} ore', other: 'acum {n} de ore' }, '{n} h ago'],
+  daysAgo: [{ one: 'acum {n} zi', few: 'acum {n} zile', other: 'acum {n} de zile' }, '{n} days ago'],
+  notGiven: ['Nespecificat', 'Not given'],
+
+  anomaly: ['Anomalie termică detectată din satelit', 'Satellite thermal anomaly'],
+  nearBorder: ['În afara graniței, lângă județul {county}', 'Just outside the border, near {county}'],
+  detected: ['Detectată', 'Detected'],
+  coordinates: ['Coordonate', 'Coordinates'],
+  satellite: ['Satelit', 'Satellite'],
+  power: ['Putere radiativă', 'Radiative power'],
+  confidence: ['Încredere', 'Confidence'],
+  pass: ['Trecere', 'Pass'],
+  day: ['Ziua', 'Day'],
+  night: ['Noaptea', 'Night'],
+  pixel: ['Dimensiune pixel', 'Pixel size'],
+  retrieved: ['Colectată', 'Collected'],
+  inside: ['Sursa de căldură se află undeva în zona punctată. Satelitul nu poate spune ce ardea.', 'The heat source is somewhere inside the dashed area. The satellite cannot tell what was burning.'],
+  source: ['Sursa: NASA FIRMS. ', 'Source: NASA FIRMS. '],
+  check: ['Verifică pe NASA FIRMS', 'Check it on NASA FIRMS'],
+
+  news: ['Știre: {what}', 'News report: {what}'],
+  cause: ['Cauza, potrivit {who}: {cause}', 'Cause according to {who}: {cause}'],
+  noCause: ['Articolele citite nu precizează cauza.', 'The reports we read do not give a cause.'],
+  strong: ['Potrivire puternică: la {km} de centrul localității {place}.', 'Strong match: {km} from the centre of {place}.'],
+  possible: ['Potrivire posibilă: la {km} de centrul localității {place}.', 'Possible match: {km} from the centre of {place}.'],
+  before: ['Satelitul a trecut cu {span} înainte de prima știre.', 'The satellite passed {span} before the first report.'],
+  after: ['Satelitul a trecut la {span} după prima știre.', 'The satellite passed {span} after the first report.'],
+  notMentioned: ['Știrea nu menționează această detecție.', 'The report does not mention this satellite detection.'],
+  site: ['Sursă de căldură cunoscută: {name}', 'Known hot site: {name}'],
+  siteText: ['Centrul pixelului este la {km} de fabrică. Cuptoarele de ciment sunt foarte fierbinți, deci probabil este fabrica, nu un incendiu. ', 'The pixel centre is {km} from the plant. Cement kilns run very hot, so this is probably the plant and not a fire. '],
+  siteLink: ['Localizarea fabricii', 'Plant location'],
+  interpretation: ['Este interpretarea noastră, nu o cauză confirmată.', 'This is our interpretation, not a confirmed cause.'],
+  unknown: ['Cauză necunoscută', 'Cause unknown'],
+  searched: ['Am căutat în presă la {time} și nu am găsit nicio știre potrivită.', 'We searched the news on {time} and found no matching report.'],
+  notSearched: ['Nu am căutat încă știri despre această detecție.', 'We have not searched the news for this detection yet.'],
+  minutes: [{ one: '{n} minut', few: '{n} minute', other: '{n} de minute' }, '{n} min'],
+  hours: [{ one: '{n} oră', few: '{n} ore', other: '{n} de ore' }, '{n} h'],
+
+  good: ['Bună', 'Good'],
+  fair: ['Acceptabilă', 'Fair'],
+  moderate: ['Moderată', 'Moderate'],
+  poor: ['Proastă', 'Poor'],
+  veryPoor: ['Foarte proastă', 'Very poor'],
+  extremelyPoor: ['Extrem de proastă', 'Extremely poor'],
+  none: ['Fără categorie', 'No category'],
+  station: ['Stația {label}', 'Station {label}'],
+  background: ['Stație de fond', 'Background station'],
+  traffic: ['Stație de trafic', 'Traffic station'],
+  industrial: ['Stație industrială', 'Industrial station'],
+  measured: ['Măsurat', 'Measured'],
+  modelled: ['Modelat', 'Modelled'],
+  unverified: ['Date orare raportate de România, neverificate încă.', 'Hourly data reported by Romania, not verified yet.'],
+  reading: ['Ultima măsurătoare: {time}, {ago}.', 'Latest measurement: {time}, {ago}.'],
+  oldReading: ['Ultima măsurătoare publicată este din {time}, {ago}. Nu arată aerul de acum.', 'The latest published measurement is from {time}, {ago}. It does not show the air now.'],
+  stationSource: ['Sursa: ', 'Source: '],
+  eea: ['Agenția Europeană de Mediu', 'European Environment Agency'],
+  modelTitle: ['Estimare a calității aerului', 'Air quality estimate'],
+  modelMeaning: ['Calculat de un model atmosferic, nu măsurat aici. O celulă a modelului are circa 11 km, deci un incendiu local nu se vede.', 'Calculated by an atmospheric model, not measured here. A model cell is about 11 km wide, so a local fire does not show.'],
+  modelSource: ['Sursa: Copernicus CAMS, prin ', 'Source: Copernicus CAMS, through '],
+  chartLoading: ['Se încarcă graficul', 'Loading the chart'],
+  chartError: ['Graficul nu s-a încărcat. Închide fereastra și încearcă din nou.', 'The chart did not load. Close this window and try again.'],
+  chartMeasured: ['Medii orare din ultimele 30 de zile cu date.', 'Hourly means from the last 30 days with data.'],
+  chartModel: ['Linia întreruptă este prognoza.', 'The dashed line is the forecast.'],
+  noMeasurements: ['Nu avem încă măsurători de la stații.', 'We have no station measurements yet.'],
+  newMeasurements: ['Cea mai nouă măsurătoare: {time}.', 'Newest measurement: {time}.'],
+  oldMeasurements: ['Măsurătorile sunt vechi: cele mai noi publicate de Agenția Europeană de Mediu pentru România sunt din {time}, {ago}. Pătratele goale arată valori vechi.', 'These measurements are old: the newest that the European Environment Agency has published for Romania are from {time}, {ago}. Hollow squares show old values.'],
+  modelStatus: ['Zonele colorate: {kind} {time}. Vin dintr-un model, nu din măsurători.', 'Shaded areas: {kind} {time}. They come from a model, not from measurements.'],
+  noModel: ['Nu avem estimări ale calității aerului pentru ora aleasă.', 'We have no air quality estimates for the chosen hour.'],
+  forecastFor: ['prognoză pentru', 'forecast for'],
+  estimateFor: ['estimare pentru', 'estimate for'],
+  now: ['Acum', 'Now'],
+  hoursAhead: [{ one: 'Prognoză, peste {n} oră', few: 'Prognoză, peste {n} ore', other: 'Prognoză, peste {n} de ore' }, 'Forecast, in {n} hours'],
+  forecast: ['Prognoză', 'Forecast'],
+  estimated: ['Estimat', 'Estimated'],
+
+  windTitle: ['Vânt estimat', 'Estimated wind'],
+  windMeaning: ['Calculat de un model meteo pentru 10 m deasupra solului, nu măsurat aici.', 'Calculated by a weather model for 10 m above ground, not measured here.'],
+  windSpeed: ['Viteză', 'Speed'],
+  windFrom: ['Bate dinspre', 'Blows from'],
+  windGust: ['Rafale', 'Gusts'],
+  temperature: ['Temperatură', 'Temperature'],
+  humidity: ['Umiditate', 'Humidity'],
+  unsteady: ['Fără direcție sigură', 'No dependable direction'],
+  windSource: ['Sursa: DWD ICON-EU, prin ', 'Source: DWD ICON-EU, through '],
+  windArrow: ['Vânt de {speed} km/h dinspre {from}', 'Wind of {speed} km/h from the {from}'],
+  windCalm: ['Vânt slab, {speed} km/h', 'Light wind, {speed} km/h'],
+  windStatus: ['Săgețile arată încotro bate vântul: {kind} {time}. Un punct înseamnă vânt slab, sub 6 km/h. Vin dintr-un model, nu din măsurători.', 'Arrows show where the wind is blowing to: {kind} {time}. A dot means light wind, under 6 km/h. They come from a model, not from measurements.'],
+  noWind: ['Nu avem date despre vânt pentru ora aleasă.', 'We have no wind data for the chosen hour.'],
+  windThen: ['Vântul la ora detecției', 'Wind at the time of the detection'],
+  windMissing: ['Nu avem date despre vânt pentru această detecție.', 'We have no wind data for this detection.'],
+  windValues: ['{speed} km/h dinspre {from}', '{speed} km/h from the {from}'],
+  gustValue: ['rafale de {gust} km/h', 'gusts of {gust} km/h'],
+  humidityValue: ['umiditate {humidity}%', 'humidity {humidity}%'],
+  smokeTowards: ['Dacă a existat fum, vântul l-ar fi dus spre {to}. Zona galbenă arată cât parcurge aerul de lângă sol într-o oră. Închide fereastra ca să o vezi întreagă.', 'If there was smoke, the wind would have carried it towards the {to}. The yellow area shows how far air near the ground travels in an hour. Close this window to see all of it.'],
+  smokeLabel: ['Direcția estimată a fumului', 'Estimated smoke direction'],
+  smokeCalm: ['Vântul era prea slab pentru a estima încotro ar fi mers fumul.', 'The wind was too light to estimate where smoke would have gone.'],
+  smokeLimits: ['Detecția nu dovedește că a existat fum. Estimarea nu ține cont de relief, de înălțimea fumului sau de schimbarea vântului.', 'The detection does not prove that there was smoke. The estimate ignores terrain, the height of the smoke and changes in the wind.'],
+  north: ['nord', 'north'],
+  northEast: ['nord-est', 'northeast'],
+  east: ['est', 'east'],
+  southEast: ['sud-est', 'southeast'],
+  south: ['sud', 'south'],
+  southWest: ['sud-vest', 'southwest'],
+  west: ['vest', 'west'],
+  northWest: ['nord-vest', 'northwest'],
+  noBands: ['Indicele european nu are categorii pentru CO.', 'The European index has no categories for CO.'],
+  airError: ['Datele despre aer nu s-au încărcat.', 'Air quality data did not load.'],
+  stationsState: ['Cea mai nouă măsurătoare primită: {time}. Stare: {state}', 'Newest measurement received: {time}. Status: {state}'],
+  modelState: ['Ultima colectare: {time}. Stare: {state}', 'Last collected: {time}. Status: {state}'],
+
+  darkMap: ['Hartă întunecată', 'Dark map'],
+  standardMap: ['Hartă standard', 'Standard map'],
+  imagery: ['Imagine din satelit, {day} (de la NASA)', 'Satellite image, {day} (from NASA)'],
+  overlay: ['Detecții din satelit', 'Satellite detections'],
+  osmCredit: ['contribuitorii <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'],
+  firesCredit: ['Incendii', 'Fires'],
+  boundariesCredit: ['Limite: OpenStreetMap', 'Boundaries: OpenStreetMap'],
+  imageryCredit: ['Imagini', 'Imagery'],
+  zoomIn: ['Mărește', 'Zoom in'],
+  zoomOut: ['Micșorează', 'Zoom out'],
+  close: ['Închide', 'Close'],
+  layers: ['Straturi', 'Layers'],
+
+  operator: ['FumAlert este administrat de {name}. Pentru întrebări, cereri privind datele tale sau eliminarea unei informații, scrie la ', 'FumAlert is run by {name}. For questions, requests about your data or to have something removed, write to '],
+  operatorMissing: ['Numele și adresa de contact ale operatorului nu sunt completate încă. Site-ul nu trebuie publicat până atunci.', 'The operator’s name and contact address have not been filled in yet. The site must not be published until they are.'],
+  privacy: ['Confidențialitate', 'Privacy'],
+
+  askOutside: ['Nu este în lista noastră. Apasă Enter pentru a căuta în OpenStreetMap, care va primi textul scris.', 'Not in our list. Press Enter to search OpenStreetMap, which will receive the text you typed.'],
+  searching: ['Se caută în OpenStreetMap', 'Searching OpenStreetMap'],
+  nothing: ['Nu am găsit „{query}” în România. Verifică ortografia sau încearcă o localitate apropiată.', 'Nothing found in Romania for “{query}”. Check the spelling or try a nearby town.'],
+  searchDown: ['Căutarea de adrese nu este disponibilă. Poți căuta în continuare orașe și sate.', 'Address search is unavailable. Town and village names still work.'],
+};
+
+const LANGUAGES = ['ro', 'en'];
+
+/** The language in the address (?lang=en) wins, then the saved choice, then Romanian. */
+export function pickLanguage(search, saved) {
+  return [new URLSearchParams(search).get('lang'), saved].find((l) => LANGUAGES.includes(l)) ?? 'ro';
+}
+
+function saved() {
+  try { return localStorage.getItem('lang'); } catch { return null; }
+}
+
+export const lang = typeof document === 'undefined' ? 'ro' : pickLanguage(location.search, saved());
+export const locale = { ro: 'ro-RO', en: 'en-GB' }[lang];
+
+/** Text for a key, with {placeholders} filled in. A number in `n` picks the plural form. */
+export function translate(language, key, values = {}) {
+  let text = STRINGS[key][LANGUAGES.indexOf(language)];
+  const tag = { ro: 'ro-RO', en: 'en-GB' }[language];
+  if (typeof text === 'object') text = text[new Intl.PluralRules(tag).select(values.n)];
+  return text.replace(/\{(\w+)\}/g, (_, name) => (typeof values[name] === 'number' ? values[name].toLocaleString(tag) : values[name]));
+}
+export const t = (key, values) => translate(lang, key, values);
+/** Pick the right text from a {ro, en} pair. */
+export const pick = (pair) => pair[lang];
+export const allStrings = STRINGS;
+
+/** Apply the language to index.html and set up the switch. */
+export function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('article[lang]').forEach((a) => { a.hidden = a.lang !== lang; });
+  if (lang === 'en') {
+    document.querySelectorAll('[data-en]').forEach((n) => { n.textContent = n.dataset.en; });
+    for (const name of ['placeholder', 'aria-label', 'content']) {
+      document.querySelectorAll(`[data-en-${name}]`).forEach((n) => n.setAttribute(name, n.getAttribute(`data-en-${name}`)));
+    }
+  }
+  document.querySelectorAll('[data-lang]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+    button.addEventListener('click', () => {
+      if (button.dataset.lang === lang) return;
+      try { localStorage.setItem('lang', button.dataset.lang); } catch { /* the address still carries it */ }
+      const url = new URL(location.href);
+      if (button.dataset.lang === 'ro') url.searchParams.delete('lang'); else url.searchParams.set('lang', button.dataset.lang);
+      history.replaceState(null, '', url);
+      location.reload(); // changing only the address would not reload when it has a #page
+    });
+  });
+}

@@ -1,0 +1,81 @@
+{
+ "generated_at": "2026-12-22T15:01:01Z",
+ "dataset": "Satellite thermal anomalies in Romania",
+ "evidence": "observed",
+ "classification": "satellite_thermal_anomaly",
+ "source": "NASA FIRMS",
+ "source_url": "https://firms.modaps.eosdis.nasa.gov/",
+ "attribution": "NASA FIRMS. We acknowledge the use of data from NASA's Fire Information for Resource Management System (FIRMS), part of NASA's Earth Science Data and Information System (ESDIS).",
+ "units": {
+  "frp_mw": "MW",
+  "brightness_k": "K",
+  "scan_km": "km",
+  "track_km": "km"
+ },
+ "notes": "Coordinates are pixel centres, not exact fire positions. A thermal anomaly does not identify what is burning.",
+ "total": 19,
+ "latest_detection": "2026-12-21T12:01:00Z",
+ "months": [
+  {
+   "month": "2026-12",
+   "file": "2026-12.geojson",
+   "count": 19
+  }
+ ],
+ "sources": {
+  "VIIRS_NOAA20": {
+   "coverage": [
+    [
+     "2026-12-15T08:37:06Z",
+     "2026-12-22T15:01:01Z"
+    ]
+   ],
+   "last_success": "2026-12-22T15:01:01Z",
+   "label": "VIIRS on NOAA-20",
+   "sensor": "VIIRS",
+   "resolution_m": 375,
+   "last_attempt": "2026-12-22T15:01:01Z",
+   "route": "FIRMS public 7-day files",
+   "newest_observation": "2026-12-22T11:46:00Z",
+   "ok": true,
+   "error": null,
+   "rejected_rows": 0
+  },
+  "VIIRS_NOAA21": {
+   "coverage": [
+    [
+     "2026-12-15T08:37:06Z",
+     "2026-12-22T15:01:01Z"
+    ]
+   ],
+   "last_success": "2026-12-22T15:01:01Z",
+   "label": "VIIRS on NOAA-21",
+   "sensor": "VIIRS",
+   "resolution_m": 375,
+   "last_attempt": "2026-12-22T15:01:01Z",
+   "route": "FIRMS public 7-day files",
+   "newest_observation": "2026-12-22T10:45:00Z",
+   "ok": true,
+   "error": null,
+   "rejected_rows": 0
+  },
+  "MODIS": {
+   "coverage": [
+    [
+     "2026-12-15T08:37:06Z",
+     "2026-12-22T15:01:01Z"
+    ]
+   ],
+   "last_success": "2026-12-22T15:01:01Z",
+   "label": "MODIS on Aqua (and Terra until 1 Dec 2026)",
+   "sensor": "MODIS",
+   "resolution_m": 1000,
+   "last_attempt": "2026-12-22T15:01:01Z",
+   "route": "FIRMS public 7-day files",
+   "newest_observation": "2026-12-21T13:10:00Z",
+   "ok": true,
+   "error": null,
+   "rejected_rows": 0
+  }
+ }
+}
