@@ -2,13 +2,14 @@
 
 1. [Run it on your computer](#run-it-on-your-computer)
 2. [Publish it on GitHub Pages](#publish-it-on-github-pages)
-3. [Keep it running](#keep-it-running)
-4. [Change the content](#change-the-content)
-5. [Read the map correctly](#read-the-map-correctly)
-6. [Data sources](#data-sources)
-7. [How it works](#how-it-works)
-8. [Privacy and GDPR](#privacy-and-gdpr)
-9. [Limits and next steps](#limits-and-next-steps)
+3. [Start the updates from Google](#start-the-updates-from-google)
+4. [Keep it running](#keep-it-running)
+5. [Change the content](#change-the-content)
+6. [Read the map correctly](#read-the-map-correctly)
+7. [Data sources](#data-sources)
+8. [How it works](#how-it-works)
+9. [Privacy and GDPR](#privacy-and-gdpr)
+10. [Limits and next steps](#limits-and-next-steps)
 
 ## Run it on your computer
 
@@ -77,7 +78,37 @@ Test rows are invented and never reach `data/`.
 5. **Add history (optional).** Save a FIRMS key as `FIRMS_MAP_KEY` under **Settings > Secrets and variables > Actions**. Then use **Run workflow** with a first and last day.
 6. **Add Meteosat detections (optional).** They need a free account, described under [Meteosat](#meteosat).
 
-From then on, GitHub collects data and publishes about every 30 minutes. It can delay or skip runs. Satellites pass only a few times a day, so new detections do not appear at every run.
+From then on, GitHub should collect data and publish about every 30 minutes. It can delay or skip runs, and in December 2026 it started none for this repository. If the [list of scheduled runs](https://github.com/FumAlert/FumAlert.github.io/actions?query=event%3Aschedule) stays empty, [start the updates from Google](#start-the-updates-from-google). Satellites pass only a few times a day, so new detections do not appear at every run.
+
+## Start the updates from Google
+
+A free Google Apps Script asks GitHub to run **Update and publish** every 30 minutes, also while your computer is off.
+
+1. [Create a GitHub token](https://github.com/settings/personal-access-tokens/new?name=FumAlert+updates&target_name=FumAlert&expires_in=366&actions=write). Under **Repository access**, choose only this repository. The one permission it needs is **Actions: Read and write**.
+2. Open [script.google.com](https://script.google.com), create a project and paste this in place of what is there:
+
+   ```js
+   // Asks GitHub to update FumAlert every 30 minutes. The token is in the script properties.
+   function start() {
+     ScriptApp.getProjectTriggers().forEach((trigger) => ScriptApp.deleteTrigger(trigger));
+     updateFumAlert();
+     ScriptApp.newTrigger('updateFumAlert').timeBased().everyMinutes(30).create();
+   }
+
+   function updateFumAlert() {
+     const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN').trim();
+     UrlFetchApp.fetch('https://api.github.com/repos/FumAlert/FumAlert.github.io/actions/workflows/update.yml/dispatches', {
+       method: 'post',
+       contentType: 'application/json',
+       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+       payload: JSON.stringify({ ref: 'main' }),
+     });
+   }
+   ```
+3. In **Project Settings > Script Properties**, add `GITHUB_TOKEN` with the token as its value.
+4. Back in the editor, choose the function `start`, press **Run** and allow access.
+
+To stop, delete the trigger under **Triggers**. The token lets its holder start, cancel and delete runs of this repository, and nothing else, so keep it only there. It expires after a year at most, and Google emails you when the script fails.
 
 ## Keep it running
 
@@ -171,7 +202,7 @@ On your own computer, set the same two names as environment variables before `py
 
 - **Product:** [MTFRPPixel, LSA-509](https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/), from Meteosat-12. It is a demonstration product, so it can change or stop. NASA FIRMS does not offer Meteosat data through its API.
 - **Files:** one small CSV file every 10 minutes, published about 15 minutes later. Each run reads all files since the previous one, up to 24 hours back, and asks again for missing ones for 6 hours.
-- **Not tested with a real file yet:** the column names come from two public programs that read this product ([1](https://github.com/janosbali/ha-lsa-saf), [2](https://github.com/vostpt/mtg-frp-processor)), because files need the account. If they differ, the collector reports a format change and shows nothing.
+- **Format:** the column names come from two public programs that read this product ([1](https://github.com/janosbali/ha-lsa-saf), [2](https://github.com/vostpt/mtg-frp-processor)), and matched the first real files on 28 December 2026. If they change, the collector reports it and adds nothing.
 - **Position:** pixels are 1 km below the satellite and about 1 × 2 km in Romania, by our estimate. High ground shifts the position further.
 - **Terms:** CC BY 4.0, with credit to EUMETSAT LSA SAF. [Data access](https://lsa-saf.eumetsat.int/en/data/data-access/).
 - **Password:** it is sent only to `datalsasaf.lsasvcs.ipma.pt`, and never written to a file or an error message.
@@ -255,7 +286,7 @@ The browser reads static files only and never contacts FIRMS, LSA SAF, the EEA o
 
 ### Automation
 
-`update.yml` runs about every 30 minutes, on each push to the default branch and by hand. It checks the setup, restores the collected data, runs each collector, saves, and deploys. Tests run on a push or manual run. Data is kept as a single commit on `fire-data`, so the main branch stays free of automatic commits. If that branch can't be read, the run stops, so older data never replaces newer data.
+`update.yml` is scheduled every 30 minutes, and also runs on each push to the default branch and by hand. It checks the setup, restores the collected data, runs each collector, saves, and deploys. Tests run on a push or manual run. Data is kept as a single commit on `fire-data`, so the main branch stays free of automatic commits. If that branch can't be read, the run stops, so older data never replaces newer data.
 
 ## Privacy and GDPR
 
@@ -324,7 +355,6 @@ Before adding any outside host, stored item, form, statistic or notification, up
 
 | Planned | Needs |
 |---|---|
-| Meteosat detections: built, waiting for an account | The steps under [Meteosat](#meteosat) |
 | CAMS aerosol layer | Nothing |
 | Dashboard, investigation by radius, repeated detections, PDF and CSV reports | Nothing |
 | Areas of interest and notifications | A new privacy review. Alerts while the site is closed need a push service |
