@@ -1,10 +1,10 @@
-# Collects fire, air quality and wind data and publishes the site, about every 15 minutes.
+# Collects fire, air quality and wind data and publishes the site, about every 30 minutes.
 # Setup steps are in MANUAL.md, "Publish it on GitHub Pages".
 name: Update and publish
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *" # UTC. GitHub may delay or skip runs
+    - cron: "7,37 * * * *" # UTC. GitHub may delay or skip runs
   push:
     branches: [main, master]
   workflow_dispatch:
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v7
 
       # A push or manual run fails when setup is unfinished. Scheduled runs only
-      # leave a note, so that nobody gets a failure email every 15 minutes.
+      # leave a note, so that nobody gets a failure email every 30 minutes.
       - name: Check the setup
         id: setup
         env:

@@ -75,7 +75,7 @@ Test rows are invented and never reach `data/`.
 4. **Start the first run.** Open **Actions > Update and publish > Run workflow**. When it is green, the run's page shows the site address. A run started by a push fails until steps 1 and 3 are done, and its "Check the setup" step says what is missing.
 5. **Add history (optional).** Save a FIRMS key as `FIRMS_MAP_KEY` under **Settings > Secrets and variables > Actions**. Then use **Run workflow** with a first and last day.
 
-From then on, GitHub collects data and publishes about every 15 minutes. It can delay or skip runs. Satellites pass only a few times a day, so new detections do not appear every 15 minutes.
+From then on, GitHub collects data and publishes about every 30 minutes. It can delay or skip runs. Satellites pass only a few times a day, so new detections do not appear at every run.
 
 ## Keep it running
 
@@ -230,7 +230,7 @@ The browser reads static files only and never contacts FIRMS, the EEA or Open-Me
 
 ### Automation
 
-`update.yml` runs about every 15 minutes, on each push to the default branch and by hand. It checks the setup, restores the collected data, runs each collector, saves, and deploys. Tests run on a push or manual run. Data is kept as a single commit on `fire-data`, so the main branch stays free of automatic commits. If that branch can't be read, the run stops, so older data never replaces newer data.
+`update.yml` runs about every 30 minutes, on each push to the default branch and by hand. It checks the setup, restores the collected data, runs each collector, saves, and deploys. Tests run on a push or manual run. Data is kept as a single commit on `fire-data`, so the main branch stays free of automatic commits. If that branch can't be read, the run stops, so older data never replaces newer data.
 
 ## Privacy and GDPR
 
