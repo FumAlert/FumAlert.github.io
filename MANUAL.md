@@ -42,6 +42,7 @@ python3 -m venv .venv
 | `python3 -m pipeline.collect_weather` | Wind, and wind at new detections | Every 3 hours |
 | `python3 -m pipeline.collect_smoke_air` | Modelled air downwind and upwind of detections | Once per detection |
 | `python3 -m pipeline.collect_places` | Localities of the last week's detections | Once per detection |
+| `python3 -m pipeline.collect_geostationary` | Meteosat detections, needs an [account](#meteosat) | Each 10-minute file once |
 
 ### Older fire detections
 
@@ -74,6 +75,7 @@ Test rows are invented and never reach `data/`.
 3. **Set the Pages source.** In **Settings > Pages**, set **Source** to **GitHub Actions**. With "Deploy from a branch", GitHub publishes the files as they are: the data does not update and the operator check is skipped.
 4. **Start the first run.** Open **Actions > Update and publish > Run workflow**. When it is green, the run's page shows the site address. A run started by a push fails until steps 1 and 3 are done, and its "Check the setup" step says what is missing.
 5. **Add history (optional).** Save a FIRMS key as `FIRMS_MAP_KEY` under **Settings > Secrets and variables > Actions**. Then use **Run workflow** with a first and last day.
+6. **Add Meteosat detections (optional).** They need a free account, described under [Meteosat](#meteosat).
 
 From then on, GitHub collects data and publishes about every 30 minutes. It can delay or skip runs. Satellites pass only a few times a day, so new detections do not appear at every run.
 
@@ -85,9 +87,10 @@ From then on, GitHub collects data and publishes about every 30 minutes. It can 
 | The **Data health** workflow fails | No fire data has arrived for 24 hours. Check that FIRMS is up, then run **Update and publish** |
 | Runs have stopped | GitHub turns off schedules in public repositories after 60 days without activity. Open **Actions**, choose the workflow and select **Enable workflow** |
 | One source is marked as failed on the Data Sources page | The others keep working, and the collector tries again by itself |
+| Meteosat shows "LSA SAF refused the account" | Check both secrets, and that the account's email address was confirmed |
 | Open-Meteo answers HTTP 429 | The daily limit is counted per internet address, and GitHub's machines share theirs. The map keeps the last values until a later run succeeds |
 
-Online, collected data lives on the `fire-data` branch, which GitHub Actions manages. Once that branch exists, the site uses it and ignores `data/fires/`, `data/air/`, `data/weather/` and `data/places/` on the main branch.
+Online, collected data lives on the `fire-data` branch, which GitHub Actions manages. Once that branch exists, the site uses it and ignores `data/fires/`, `data/air/`, `data/weather/`, `data/places/` and `data/geostationary/` on the main branch.
 
 ## Change the content
 
@@ -118,6 +121,8 @@ Follow the [rules for news](#rules-for-news-and-places).
 
 **Localities.** The name is the locality that OpenStreetMap gives for the pixel centre, and the distance is measured to its centre. For detections older than a week when first collected, it is the nearest one in our own list, which lacks some small villages. A detection near a locality is not necessarily inside it.
 
+**Meteosat.** Purple diamonds are detections from a satellite that sees Romania every 10 minutes. Each one joins the repeated detections of one pixel, at most an hour apart. They have their own count and layer, because one fire can appear both here and in NASA's data, and they get no smoke area, because the position is too coarse. The dashed circle of 1.5 km is our own estimate. The layer stays hidden until the source is connected.
+
 **News.** A strong match is within 2 km and 2 hours of the reported fire, a possible one within 5 km and 12 hours. A match shows that the two fit together. It does not prove a cause.
 
 **Measured and modelled.** Squares are stations. Shaded areas and arrows come from models. A model value never fills a gap in a measurement, and a high value near a detection does not prove that the fire caused it. A reading over 24 hours old becomes a hollow square.
@@ -139,6 +144,7 @@ State of the sources in December 2026.
 | Source | Kind | Access | Used for |
 |---|---|---|---|
 | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | Observed | None. Free key for history | Fire detections |
+| [EUMETSAT LSA SAF](https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/) | Observed | Free account | Meteosat fire detections |
 | [European Environment Agency](https://eeadmz1-downloads-webapp.azurewebsites.net/) | Measured | None | Station air quality |
 | [Open-Meteo air quality](https://open-meteo.com/en/docs/air-quality-api), Copernicus CAMS | Modelled | None, non-commercial use | Air quality layer |
 | [Open-Meteo weather](https://open-meteo.com/en/docs/dwd-api), DWD ICON-EU | Modelled | None, non-commercial use | Wind, temperature, humidity |
@@ -152,6 +158,23 @@ State of the sources in December 2026.
 - **Position:** the centre of the pixel, not of the fire.
 - **Confidence:** low, nominal or high for VIIRS. MODIS gives 0 to 100%, shown as low under 30, nominal from 30 and high from 80. [Field descriptions](https://earthdata.nasa.gov/data/tools/firms/active-fire-data-attributes-modis-viirs).
 - **Fire radiative power:** VIIRS often saturates, so its values are most reliable for small or weak fires.
+
+### Meteosat
+
+To connect it:
+
+1. [Create a free account](https://mokey.lsasvcs.ipma.pt/auth/signup) and confirm the email address.
+2. On GitHub, under **Settings > Secrets and variables > Actions**, save the username as `LSASAF_USERNAME` and the password as `LSASAF_PASSWORD`. Use a password you use nowhere else.
+3. Run **Update and publish**. The Data Sources page then shows the state of the source.
+
+On your own computer, set the same two names as environment variables before `python3 serve.py`.
+
+- **Product:** [MTFRPPixel, LSA-509](https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/), from Meteosat-12. It is a demonstration product, so it can change or stop. NASA FIRMS does not offer Meteosat data through its API.
+- **Files:** one small CSV file every 10 minutes, published about 15 minutes later. Each run reads all files since the previous one, up to 24 hours back, and asks again for missing ones for 6 hours.
+- **Not tested with a real file yet:** the column names come from two public programs that read this product ([1](https://github.com/janosbali/ha-lsa-saf), [2](https://github.com/vostpt/mtg-frp-processor)), because files need the account. If they differ, the collector reports a format change and shows nothing.
+- **Position:** pixels are 1 km below the satellite and about 1 × 2 km in Romania, by our estimate. High ground shifts the position further.
+- **Terms:** CC BY 4.0, with credit to EUMETSAT LSA SAF. [Data access](https://lsa-saf.eumetsat.int/en/data/data-access/).
+- **Password:** it is sent only to `datalsasaf.lsasvcs.ipma.pt`, and never written to a file or an error message.
 
 ### Station measurements
 
@@ -181,10 +204,11 @@ EEA ─────────> collect_measurements.py ─> data/air/     ├�
 Open-Meteo ──> collect_model.py ────────> data/air/     │
 Open-Meteo ──> collect_weather.py ──────> data/weather/ │
 Open-Meteo ──> collect_smoke_air.py ────> data/air/     │
-Nominatim ───> collect_places.py ───────> data/places/  ┘
+Nominatim ───> collect_places.py ───────> data/places/  │
+LSA SAF ─────> collect_geostationary.py > data/geostationary/ ┘
 ```
 
-The browser reads static files only and never contacts FIRMS, the EEA or Open-Meteo.
+The browser reads static files only and never contacts FIRMS, LSA SAF, the EEA or Open-Meteo.
 
 ### Files
 
@@ -194,13 +218,14 @@ The browser reads static files only and never contacts FIRMS, the EEA or Open-Me
 | `js/filters.js`, `air.js`, `wind.js`, `smoke.js`, `context.js` | The rules, without page code |
 | `js/consent.js` | The visitor's choice about the street map |
 | `js/places.js`, `js/watch.js` | The locality of each detection, and the status of the watched places |
-| `js/map.js`, `airmap.js`, `windmap.js`, `smokemap.js` | The map layers |
+| `js/map.js`, `airmap.js`, `windmap.js`, `smokemap.js`, `meteosat.js` | The map layers |
 | `pipeline/` | Collection and checks. Python standard library, plus `pyarrow` for measurements |
 | `.github/workflows/` | `update.yml` collects and publishes, `health.yml` watches the data |
 | `data/fires/` | One GeoJSON file per UTC month, and `index.json` with the state of each source |
 | `data/air/` | `stations.json`, 30 days of `history/` per station, `model.json`, and the modelled air near detections per month |
 | `data/weather/` | `wind.json`, and the wind at each detection per month |
 | `data/places/` | The locality of each detection, per month |
+| `data/geostationary/` | Meteosat detections per month, and `index.json` with the state of the source |
 | `data/reference/` | County borders, place and station lists, news and hot sites |
 | `vendor/`, `assets/` | Leaflet, Chart.js, fonts and icon, served locally |
 
@@ -210,7 +235,7 @@ The browser reads static files only and never contacts FIRMS, the EEA or Open-Me
 - **An error is not "no fires".** An answer in an unexpected format counts as a failure.
 - **A failure never deletes data.** Stored values stay, and the error is recorded for that source.
 - **Sources are independent.** One can fail without stopping the others or the site.
-- **The key stays secret.** It comes from an environment variable, and error messages leave it out.
+- **Keys and passwords stay secret.** They come from environment variables, and error messages leave them out.
 - **Better data replaces provisional data.** Standard rows replace near real-time ones.
 - **Border pixels are kept and flagged.** A pixel centre up to 1 km outside Romania gets `near_border`.
 - **Every file states its kind:** `observed`, `measured` or `modelled`.
@@ -299,7 +324,7 @@ Before adding any outside host, stored item, form, statistic or notification, up
 
 | Planned | Needs |
 |---|---|
-| Fires from the geostationary [LSA SAF](https://lsa-saf.eumetsat.int/en/data/products/fire-products/) products, every 10 to 15 minutes with pixels of 1 to 3 km or larger | A free account. The 1 km product is a demonstration and may change |
+| Meteosat detections: built, waiting for an account | The steps under [Meteosat](#meteosat) |
 | CAMS aerosol layer | Nothing |
 | Dashboard, investigation by radius, repeated detections, PDF and CSV reports | Nothing |
 | Areas of interest and notifications | A new privacy review. Alerts while the site is closed need a push service |

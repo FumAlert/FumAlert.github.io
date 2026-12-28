@@ -26,6 +26,9 @@ export const loadConditions = (month) => getJson(`${WEATHER_URL}detections-${mon
 export const loadSmokeAir = (month) => getJson(`${AIR_URL}detections-${month}.json`, { cache: 'no-cache' }).then((d) => d.air);
 /** Localities by detection id, for one UTC month. `stamp` changes with every collection. */
 export const loadLocalities = (month, stamp) => getJson(`data/places/${month}.json?v=${encodeURIComponent(stamp)}`).then((d) => d.places);
+/** Meteosat: the state of the source, and the spots of one UTC month. */
+export const loadMeteosat = () => getJson('data/geostationary/index.json', { cache: 'no-cache' });
+export const loadMeteosatMonth = (month, stamp) => getJson(`data/geostationary/${month}.json?v=${encodeURIComponent(stamp)}`).then((d) => d.spots);
 export const loadPlaces = () => getJson(`${REFERENCE_URL}places.json`).then((d) => d.places);
 
 /** Features of the wanted months. Files are refetched only after a new collection. */

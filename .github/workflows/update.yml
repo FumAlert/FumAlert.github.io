@@ -110,6 +110,15 @@ jobs:
         continue-on-error: true
         run: python3 -m pipeline.collect_places
 
+      # Does nothing until both secrets exist.
+      - name: Collect Meteosat detections
+        if: steps.setup.outputs.ready
+        continue-on-error: true
+        env:
+          LSASAF_USERNAME: ${{ secrets.LSASAF_USERNAME }}
+          LSASAF_PASSWORD: ${{ secrets.LSASAF_PASSWORD }}
+        run: python3 -m pipeline.collect_geostationary
+
       - name: Save collected data
         if: steps.setup.outputs.ready
         run: bash pipeline/data_branch.sh save

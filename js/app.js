@@ -6,6 +6,7 @@ import { ago, dayIn, el, localTime, megawatts, number } from './format.js';
 import { airSources, initAir } from './airmap.js';
 import { applyLanguage, pick, t } from './i18n.js';
 import { addCounties, contextFailed, contextLabel, createMap, drawFires, refreshSize, setContext, setStreets, showArea, showFire } from './map.js';
+import { drawMeteosat, initMeteosat, meteosatNear } from './meteosat.js';
 import { localityOf, placeName, prepareLocalities } from './places.js';
 import { initSearch } from './search.js';
 import { drawSmoke, initSmoke } from './smokemap.js';
@@ -72,6 +73,7 @@ async function render() {
   if (!range) {
     drawFires([]);
     drawSmoke([]);
+    drawMeteosat(null, area());
     $('count').textContent = t('chooseDates');
     $('summary').textContent = t('chooseDatesHelp');
     $('notice').hidden = true;
@@ -88,7 +90,7 @@ async function render() {
   }
   const all = loaded.filter((f) => inPeriod(f, range));
   const here = all.filter((f) => inArea(f, area()));
-  await prepareLocalities(all, index.generated_at);
+  await Promise.all([prepareLocalities(all, index.generated_at), drawMeteosat(range, area())]);
   if (id !== renderId) return; // a newer selection is already being drawn
 
   const confidence = checked('confidence'), sensors = checked('sensors');
@@ -110,6 +112,7 @@ async function render() {
     newest: Object.values(index.sources).map((s) => s.newest_observation).filter(Boolean).sort().at(-1),
     open: area().id,
     show: openAnywhere,
+    also: meteosatNear,
   });
 
   $('latest').replaceChildren(...(shown.length ? shown.slice(0, LATEST).map((f) => {
@@ -201,11 +204,12 @@ buildControls();
 renderOperator();
 const map = createMap($('map'), streetMapChoice() === true, saveChoice);
 initSmoke(map, $('smoke'), $('smoke-note'));
+initMeteosat(map, $('meteosat'));
 const refreshAir = initAir(map, $('air'), $('air-note'));
 initConsent(setStreets);
 initSearch($('search'));
 $('panel').addEventListener('change', (event) => {
-  if ($('air').contains(event.target) || event.target.id === 'smoke') return; // handled in airmap.js and smokemap.js
+  if ($('air').contains(event.target) || ['smoke', 'meteosat-on'].includes(event.target.id)) return; // handled by their own files
   if (event.target.name === 'period') $('custom').hidden = period() !== 'custom';
   if (event.target.id === 'area') showArea(area(), counties);
   render();

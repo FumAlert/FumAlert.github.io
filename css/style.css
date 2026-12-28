@@ -146,6 +146,9 @@ select,.custom input{width:100%;height:36px;padding:0 10px;font:inherit;font-siz
 .station.old{background:rgba(13,21,25,.75);border:2px dashed var(--c)}
 .station.old.veryPoor,.station.old.extremelyPoor{box-shadow:0 0 0 1px #fff}
 .checks .band{width:14px;height:14px;margin:0;flex:none}
+.meteosat{display:grid;place-items:center}
+.meteosat i{width:11px;height:11px;background:#d78bff;border:1.5px solid #fff;transform:rotate(45deg)}
+.checks .meteosat{width:14px;flex:none}
 .station-sample{border:1.5px solid #fff;background:none}
 .model-sample{background:rgba(143,208,230,.45)}
 .wind svg{width:36px;height:36px;fill:none;stroke:#d8f1fa;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

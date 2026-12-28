@@ -2,7 +2,7 @@
 // Separate layers: readings from stations (squares), modelled air (shaded cells) and modelled wind (arrows).
 import { BAND_COLORS, BANDS, POLLUTANTS, band, currentHour, hourAhead, isOld, series } from './air.js';
 import { drawChart } from './chart.js';
-import { loadHistory, loadModel, loadStations, loadWind } from './data.js';
+import { loadHistory, loadMeteosat, loadModel, loadStations, loadWind } from './data.js';
 import { ago, el, localTime, number } from './format.js';
 import { t } from './i18n.js';
 import { bindBuilt } from './map.js';
@@ -179,7 +179,8 @@ export function initAir(leafletMap, box, note) {
 
 /** Status lines for the data sources page. */
 export async function airSources() {
-  const answers = await Promise.allSettled([loadStations(), loadModel(), loadWind()]);
+  const answers = await Promise.allSettled([loadStations(), loadModel(), loadWind(), loadMeteosat()]);
   const text = (data, time, key) => (data ? t(key, { time: data[time] ? localTime(data[time]) : t('never'), state: data.ok ? t('working') : t('failed', { error: data.error }) }) : t('airError'));
-  return { stations: text(answers[0].value, 'newest_observation', 'stationsState'), model: text(answers[1].value, 'last_success', 'modelState'), wind: text(answers[2].value, 'last_success', 'modelState') };
+  const meteosat = answers[3].value;
+  return { meteosat: meteosat && meteosat.ok === null ? t('notConnected') : text(meteosat, 'newest_slot', 'meteosatState'), stations: text(answers[0].value, 'newest_observation', 'stationsState'), model: text(answers[1].value, 'last_success', 'modelState'), wind: text(answers[2].value, 'last_success', 'modelState') };
 }

@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ref=refs/heads/fire-data
-folders=(data/fires data/air data/weather data/places)
+folders=(data/fires data/air data/weather data/places data/geostationary)
 
 # Status 2 means that the branch does not exist. Any other failure must stop the run:
 # continuing would replace the collected history with the older copy on main.

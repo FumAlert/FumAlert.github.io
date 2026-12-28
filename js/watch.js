@@ -47,17 +47,19 @@ function newsList(area, news) {
 let measured = null, news = null, asked = 0;
 
 /** `newest` is the time of the newest satellite observation received, `open` the id of the selected area. */
-export async function drawWatch(box, features, { newest, open, show }) {
+export async function drawWatch(box, features, { newest, open, show, also }) {
   const id = ++asked;
   const cards = AREAS.filter((a) => a.center).map((area) => {
     const { inside, closest } = around(area, features);
+    const meteosat = also(area);
     const station = el('p', { textContent: measured ? stationText(area, measured) : '' });
     const reports = el('div', {}, ...newsList(area, news));
     const node = el('details', { open: area.id === open || (box.querySelector(`[data-area=${area.id}]`)?.open ?? false) },
-      el('summary', {}, el('strong', { textContent: area.name }), ` ${inside.length ? t('detections', { n: inside.length }) : t('watchNone')}`),
+      el('summary', {}, el('strong', { textContent: area.name }), ` ${inside.length ? t('detections', { n: inside.length }) : t('watchNone')}${meteosat?.n ? `, ${t('meteosatAlso', { n: meteosat.n })}` : ''}`),
       el('p', { textContent: t('watchScope', { km: area.radiusKm }) }),
       ...(inside.length ? [] : [el('p', { textContent: t('watchZero') })]),
       ...(newest ? [el('p', { textContent: t('watchNewest', { time: localTime(newest) }) })] : []),
+      ...(meteosat ? [el('p', { textContent: meteosat.text })] : []),
       closest ? el('p', {}, el('button', { type: 'button', className: 'link', onclick: () => show(closest.feature), textContent: closestText(closest) })) : el('p', { textContent: t('watchNoOther') }),
       station, reports);
     node.dataset.area = area.id;

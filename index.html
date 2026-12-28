@@ -82,6 +82,14 @@
           <div class="checks" id="sensors"></div>
         </fieldset>
 
+        <fieldset id="meteosat" hidden>
+          <legend data-en="Meteosat, every 10 minutes">Meteosat, la 10 minute</legend>
+          <div class="checks">
+            <label><input type="checkbox" id="meteosat-on" checked><span class="meteosat"><i></i></span><span data-en="Fires seen from farther away">Focuri văzute de la distanță mare</span></label>
+          </div>
+          <p class="air-note" aria-live="polite"></p>
+        </fieldset>
+
         <fieldset>
           <legend data-en="Smoke">Fum</legend>
           <div class="checks">
@@ -128,6 +136,11 @@
       </table></div>
       <p class="source-route"></p>
       <p>Folosim date din <a href="https://firms.modaps.eosdis.nasa.gov/">Fire Information for Resource Management System (FIRMS)</a>, serviciul NASA pentru monitorizarea incendiilor, parte a Earth Science Data and Information System (ESDIS).</p>
+      <h2>Focuri văzute la 10 minute: Meteosat, prin EUMETSAT LSA SAF</h2>
+      <p class="tag-line"><span class="tag">Observat</span> Detectate de un satelit care privește mereu aceeași parte a Pământului, neverificate la sol.</p>
+      <p class="meteosat-state"></p>
+      <p>Sursa datelor: EUMETSAT LSA SAF, MTG Fire Radiative Power - Pixel, <a href="https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/">MTFRPPixel, LSA-509</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a>. Am păstrat numai România și am unit detecțiile repetate ale aceluiași pixel, dacă pauza dintre ele nu depășește o oră.</p>
+      <p>Satelitul vede România la fiecare 10 minute, deci poate prinde un foc dintre trecerile sateliților NASA. În schimb, un pixel acoperă aici circa 1 × 2 km, iar focurile mici sau slabe scapă des. Produsul este demonstrativ: poate lipsi sau se poate schimba. De aceea îl arătăm separat, fără să îl adunăm la detecțiile NASA și fără zone de fum.</p>
       <h2>Hartă și localități</h2>
       <ul>
         <li>Harta străzilor, limitele județelor, localitățile detecțiilor și căutarea de adrese: <a href="https://www.openstreetmap.org/copyright">© contribuitorii OpenStreetMap</a>, ODbL.</li>
@@ -161,6 +174,11 @@
       </table></div>
       <p class="source-route"></p>
       <p>We acknowledge the use of data from NASA's <a href="https://firms.modaps.eosdis.nasa.gov/">Fire Information for Resource Management System (FIRMS)</a>, part of NASA's Earth Science Data and Information System (ESDIS).</p>
+      <h2>Fires seen every 10 minutes: Meteosat, through EUMETSAT LSA SAF</h2>
+      <p class="tag-line"><span class="tag">Observed</span> Detected by a satellite that always faces the same side of the Earth, not verified on the ground.</p>
+      <p class="meteosat-state"></p>
+      <p>Data source: EUMETSAT LSA SAF, MTG Fire Radiative Power - Pixel, <a href="https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/">MTFRPPixel, LSA-509</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We kept only Romania and joined repeated detections of the same pixel when no more than an hour apart.</p>
+      <p>The satellite sees Romania every 10 minutes, so it can catch a fire between the passes of NASA's satellites. In exchange, a pixel covers about 1 × 2 km here, and small or weak fires are often missed. The product is a demonstration: it can be missing or change. That is why we show it separately, without adding it to NASA's detections and without smoke areas.</p>
       <h2>Map and places</h2>
       <ul>
         <li>Street map, county boundaries, the localities of detections and address search: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL.</li>
