@@ -1,11 +1,15 @@
 import { AREAS, CONFIDENCE, OPERATOR, REFRESH_MINUTES, SENSORS, SOURCES, STALE_HOURS, TIME_ZONE } from './config.js';
+import { initConsent, saveChoice, streetMapChoice } from './consent.js';
 import { loadContext, loadCounties, loadIndex, loadMonths } from './data.js';
 import { inArea, inPeriod, isCovered, monthsIn, radiusFor, timeWindow } from './filters.js';
 import { ago, dayIn, el, localTime, megawatts, number } from './format.js';
 import { airSources, initAir } from './airmap.js';
 import { applyLanguage, pick, t } from './i18n.js';
-import { addCounties, contextLabel, createMap, drawFires, refreshSize, setContext, showArea, showFire } from './map.js';
+import { addCounties, contextFailed, contextLabel, createMap, drawFires, refreshSize, setContext, setStreets, showArea, showFire } from './map.js';
+import { localityOf, placeName, prepareLocalities } from './places.js';
 import { initSearch } from './search.js';
+import { drawSmoke, initSmoke } from './smokemap.js';
+import { drawWatch } from './watch.js';
 
 const $ = (id) => document.getElementById(id);
 const LATEST = 30;
@@ -67,10 +71,12 @@ async function render() {
   const range = timeWindow(period(), $('from').value, $('to').value, Date.now(), TIME_ZONE);
   if (!range) {
     drawFires([]);
+    drawSmoke([]);
     $('count').textContent = t('chooseDates');
     $('summary').textContent = t('chooseDatesHelp');
     $('notice').hidden = true;
     $('latest').replaceChildren();
+    $('watch').replaceChildren();
     return;
   }
   let loaded;
@@ -80,15 +86,18 @@ async function render() {
     if (id === renderId) showError();
     return;
   }
+  const all = loaded.filter((f) => inPeriod(f, range));
+  const here = all.filter((f) => inArea(f, area()));
+  await prepareLocalities(all, index.generated_at);
   if (id !== renderId) return; // a newer selection is already being drawn
 
-  const here = loaded.filter((f) => inPeriod(f, range) && inArea(f, area()));
   const confidence = checked('confidence'), sensors = checked('sensors');
   const shown = here.filter((f) => confidence.has(f.properties.confidence) && sensors.has(f.properties.sensor))
     .sort((a, b) => b.properties.acquired_at.localeCompare(a.properties.acquired_at));
   count('confidence', 'confidence', here);
   count('sensors', 'sensor', here);
   drawFires(shown);
+  drawSmoke(shown);
 
   $('count').textContent = t('detections', { n: shown.length });
   const newest = Object.values(index.sources).map((s) => s.last_success).filter(Boolean).sort().at(-1);
@@ -97,13 +106,38 @@ async function render() {
   $('notice').textContent = text;
   $('notice').hidden = !text;
 
+  drawWatch($('watch'), all, {
+    newest: Object.values(index.sources).map((s) => s.newest_observation).filter(Boolean).sort().at(-1),
+    open: area().id,
+    show: openAnywhere,
+  });
+
   $('latest').replaceChildren(...(shown.length ? shown.slice(0, LATEST).map((f) => {
     const p = f.properties;
-    return el('li', {}, el('button', { type: 'button', onclick: () => { if (matchMedia('(max-width: 760px)').matches) togglePanel(false); showFire(f); } },
-      el('span', { className: `swatch ${p.confidence}` }), el('strong', { textContent: p.county }), el('em', { textContent: megawatts(p.frp_mw) }),
+    return el('li', {}, el('button', { type: 'button', onclick: () => open(f) },
+      el('span', { className: `swatch ${p.confidence}` }), el('strong', { textContent: where(f) }), el('em', { textContent: megawatts(p.frp_mw) }),
       el('small', { textContent: `${localTime(p.acquired_at)}, ${p.satellite}` }),
       ...(contextLabel(f) ? [el('small', { className: 'context', textContent: contextLabel(f) })] : [])));
   }) : [el('li', {}, el('p', { className: 'empty', textContent: t(here.length ? 'allHidden' : 'empty') }))]));
+}
+
+function open(feature) {
+  if (matchMedia('(max-width: 760px)').matches) togglePanel(false);
+  showFire(feature);
+}
+
+/** Open a detection that the chosen area or filters may be hiding. */
+async function openAnywhere(feature) {
+  $('area').value = 'ro';
+  document.querySelectorAll('#confidence input, #sensors input').forEach((input) => { input.checked = true; });
+  await render();
+  open(feature);
+}
+
+/** "Lângă Fieni, Dâmbovița", or only the county when no locality is known. */
+function where(feature) {
+  const found = localityOf(feature);
+  return found ? t('nearPlace', { place: placeName(found), county: feature.properties.county }) : feature.properties.county;
 }
 
 function showError() {
@@ -165,10 +199,13 @@ async function refresh() {
 applyLanguage();
 buildControls();
 renderOperator();
-const refreshAir = initAir(createMap($('map')), $('air'), $('air-note'));
+const map = createMap($('map'), streetMapChoice() === true, saveChoice);
+initSmoke(map, $('smoke'), $('smoke-note'));
+const refreshAir = initAir(map, $('air'), $('air-note'));
+initConsent(setStreets);
 initSearch($('search'));
 $('panel').addEventListener('change', (event) => {
-  if ($('air').contains(event.target)) return; // handled in airmap.js
+  if ($('air').contains(event.target) || event.target.id === 'smoke') return; // handled in airmap.js and smokemap.js
   if (event.target.name === 'period') $('custom').hidden = period() !== 'custom';
   if (event.target.id === 'area') showArea(area(), counties);
   render();
@@ -178,6 +215,6 @@ if (matchMedia('(max-width: 760px)').matches) togglePanel(false);
 window.addEventListener('hashchange', route);
 route();
 loadCounties().then((data) => { counties = data; addCounties(data); }).catch(console.error);
-loadContext().then((data) => { setContext(data); return render(); }).catch(console.error);
+loadContext().then((data) => { setContext(data); return render(); }).catch((error) => { console.error(error); contextFailed(error); });
 refresh();
 setInterval(() => { refresh(); refreshAir(); }, REFRESH_MINUTES * 60e3);

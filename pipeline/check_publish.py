@@ -2,7 +2,7 @@
 
     python3 -m pipeline.check_publish
 
-Run it before every publication. The Phase 2 workflow must run it too.
+Run it before every publication. The publishing workflow runs it too.
 """
 import re
 import sys
@@ -38,7 +38,7 @@ def main():
         result.append(".github/workflows/update.yml is missing: without it nothing is published or updated.")
     for problem in result:
         print(problem, file=sys.stderr)
-    print("Do not publish yet. See README.md, Publish on GitHub Pages." if result else "Ready to publish.")
+    print('Do not publish yet. See MANUAL.md, "Publish it on GitHub Pages".' if result else "Ready to publish.")
     return 1 if result else 0
 
 

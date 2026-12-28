@@ -28,6 +28,12 @@
 
 <main>
   <section id="view-map" class="view" aria-label="Harta live" data-en-aria-label="Live map">
+    <section id="consent" class="consent" aria-labelledby="consent-title" hidden>
+      <h2 id="consent-title" data-en="Show the street map?">Afișăm harta străzilor?</h2>
+      <p data-en="It comes from OpenStreetMap, whose servers would see your IP address and the map area you view. Without it, you still see the detections and county borders. We use no cookies or tracking.">Vine de la OpenStreetMap, ale cărui servere ți-ar vedea adresa IP și zona de hartă pe care o privești. Fără ea, vezi în continuare detecțiile și limitele județelor. Nu folosim cookie-uri sau instrumente de urmărire.</p>
+      <div class="buttons"><button type="button" data-choice="yes" data-en="Show the street map">Arată harta străzilor</button><button type="button" data-choice="no" data-en="No street map">Fără harta străzilor</button></div>
+      <p class="fine"><span data-en="We remember your choice in this browser. You can change it at any time on the">Ținem minte alegerea în acest browser. O poți schimba oricând în pagina de</span> <a href="#privacy" data-en="privacy page">confidențialitate</a>.</p>
+    </section>
     <div id="map"></div>
 
     <form id="search" class="search" role="search" autocomplete="off">
@@ -44,6 +50,7 @@
       <div id="panel-body" class="panel-body">
         <p id="summary" class="summary"></p>
         <p id="notice" class="notice" hidden></p>
+        <section id="watch" class="watch" aria-label="Starea zonelor urmărite" data-en-aria-label="Status of the watched places"></section>
 
         <fieldset>
           <legend data-en="Period">Perioada</legend>
@@ -73,6 +80,14 @@
         <fieldset>
           <legend data-en="Instrument">Instrument</legend>
           <div class="checks" id="sensors"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-en="Smoke">Fum</legend>
+          <div class="checks">
+            <label><input type="checkbox" id="smoke" checked><span class="band smoke-sample"></span><span data-en="Areas possibly affected, estimated">Zone posibil afectate, estimat</span></label>
+          </div>
+          <p id="smoke-note" class="air-note" aria-live="polite"></p>
         </fieldset>
 
         <fieldset id="air">
@@ -115,7 +130,7 @@
       <p>Folosim date din <a href="https://firms.modaps.eosdis.nasa.gov/">Fire Information for Resource Management System (FIRMS)</a>, serviciul NASA pentru monitorizarea incendiilor, parte a Earth Science Data and Information System (ESDIS).</p>
       <h2>Hartă și localități</h2>
       <ul>
-        <li>Harta străzilor, limitele județelor și căutarea de adrese: <a href="https://www.openstreetmap.org/copyright">© contribuitorii OpenStreetMap</a>, ODbL.</li>
+        <li>Harta străzilor, limitele județelor, localitățile detecțiilor și căutarea de adrese: <a href="https://www.openstreetmap.org/copyright">© contribuitorii OpenStreetMap</a>, ODbL.</li>
         <li>Numele localităților: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.</li>
         <li>Știri: căutate manual, cu link în fiecare marcaj. Localizarea fabricilor de ciment: <a href="https://www.gem.wiki/">Global Energy Monitor</a>.</li>
         <li>Imaginea zilnică din satelit: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>, VIIRS pe NOAA-20.</li>
@@ -148,7 +163,7 @@
       <p>We acknowledge the use of data from NASA's <a href="https://firms.modaps.eosdis.nasa.gov/">Fire Information for Resource Management System (FIRMS)</a>, part of NASA's Earth Science Data and Information System (ESDIS).</p>
       <h2>Map and places</h2>
       <ul>
-        <li>Street map, county boundaries and address search: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL.</li>
+        <li>Street map, county boundaries, the localities of detections and address search: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, ODbL.</li>
         <li>Settlement names: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.</li>
         <li>News reports: found by hand, linked in each marker. Locations of cement plants: <a href="https://www.gem.wiki/">Global Energy Monitor</a>.</li>
         <li>Daily satellite image: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>, VIIRS on NOAA-20.</li>
@@ -236,15 +251,22 @@
         <thead><tr><th>Când</th><th>Cine primește</th><th>Ce primește</th></tr></thead>
         <tbody>
           <tr><td>Deschizi site-ul</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a>, care găzduiește site-ul</td><td>Adresa IP, pe care GitHub o înregistrează din motive de securitate, și datele tehnice trimise de browser</td></tr>
-          <tr><td>Se afișează harta străzilor</td><td><a href="https://osmfoundation.org/wiki/Privacy_Policy">Fundația OpenStreetMap</a> și rețeaua ei de servere</td><td>Adresa IP, tipul browserului, adresa acestui site și zona de hartă pe care o vezi</td></tr>
+          <tr><td>Alegi să vezi harta străzilor</td><td><a href="https://osmfoundation.org/wiki/Privacy_Policy">Fundația OpenStreetMap</a> și rețeaua ei de servere</td><td>Adresa IP, tipul browserului, adresa acestui site și zona de hartă pe care o vezi</td></tr>
           <tr><td>Cauți ceva ce nu există în lista noastră de localități și apeși Enter</td><td>Nominatim, serviciul de căutare al Fundației OpenStreetMap</td><td>Textul căutat și datele de mai sus</td></tr>
           <tr><td>Alegi stratul „Imagine din satelit”</td><td><a href="https://www.nasa.gov/privacy">NASA</a>, agenție publică din SUA</td><td>Adresa IP, tipul browserului, adresa acestui site și zona de hartă pe care o vezi</td></tr>
         </tbody>
       </table></div>
       <p>Cât scrii în căsuța de căutare, sugestiile vin din lista noastră și nimic nu pleacă din browser. Nu îți cerem locația.</p>
       <p>Aceste servicii decid singure cum folosesc și cât păstrează datele primite. Detaliile sunt în politicile lor. Linkurile către știri și alte site-uri se deschid numai dacă le apeși, iar acolo se aplică regulile acelor site-uri.</p>
+      <h2>Alegerea ta: harta străzilor</h2>
+      <p>Harta străzilor se încarcă numai cu acordul tău. Îl poți da sau retrage oricând, aici. Retragerea nu afectează ce s-a întâmplat înainte.</p>
+      <p class="buttons choices"><button type="button" data-choice="yes">Arată harta străzilor</button><button type="button" data-choice="no">Fără harta străzilor</button></p>
       <h2>De ce și în ce temei</h2>
-      <p>Fără aceste conexiuni, site-ul și harta nu pot fi afișate. Temeiul este interesul legitim de a oferi publicului o hartă funcțională și sigură despre incendii, conform art. 6 alin. (1) lit. f) din <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=ro">GDPR</a>. Nu ești obligat să ne dai date și nu luăm decizii automate despre tine.</p>
+      <ul>
+        <li><strong>Harta străzilor:</strong> acordul tău, conform art. 6 alin. (1) lit. a) din <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=ro">GDPR</a>. Dacă refuzi, restul site-ului funcționează la fel.</li>
+        <li><strong>Găzduirea site-ului, căutarea unei adrese și imaginea din satelit:</strong> interesul legitim de a oferi publicului o hartă funcțională și sigură despre incendii, conform art. 6 alin. (1) lit. f). Căutarea și imaginea trimit date numai când le folosești.</li>
+      </ul>
+      <p>Nu ești obligat să ne dai date și nu luăm decizii automate despre tine.</p>
       <h2>Date care ies din Uniunea Europeană</h2>
       <ul>
         <li>GitHub poate prelucra date în SUA. Compania declară că este certificată în <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Cadrul UE-SUA privind confidențialitatea datelor</a>.</li>
@@ -252,7 +274,7 @@
         <li>NASA se află în SUA și nu face parte din acest cadru. Browserul se conectează la NASA numai dacă alegi stratul cu imaginea din satelit.</li>
       </ul>
       <h2>Ce rămâne în browserul tău</h2>
-      <p>Dacă schimbi limba, alegerea se salvează în browser, sub numele <code>lang</code>, până când ștergi datele site-ului. Nu ajunge la noi. Este necesară pentru o funcție cerută de tine, așa că legea nu impune un banner de consimțământ (art. 4 alin. (6) din <a href="https://legeaz.net/legea-506-2004-prelucrare-date-caracter-personal/articolul-4">Legea 506/2004</a>).</p>
+      <p>Două alegeri se salvează în browser până când le schimbi sau ștergi datele site-ului: limba, sub numele <code>lang</code>, și harta străzilor, sub numele <code>streetMap</code>. Nu ajung la noi. Sunt necesare pentru funcții cerute de tine, așa că legea nu cere un acord separat pentru salvarea lor (art. 4 alin. (6) din <a href="https://legeaz.net/legea-506-2004-prelucrare-date-caracter-personal/articolul-4">Legea 506/2004</a>).</p>
       <h2>Dacă ne scrii</h2>
       <p>Folosim adresa ta și mesajul numai ca să îți răspundem. Le ștergem la cel mult 12 luni după încheierea discuției, dacă legea nu ne cere să le păstrăm mai mult.</p>
       <h2>Oameni și locuri de pe hartă</h2>
@@ -274,15 +296,22 @@
         <thead><tr><th>When</th><th>Who receives it</th><th>What they receive</th></tr></thead>
         <tbody>
           <tr><td>You open the site</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a>, which hosts the site</td><td>Your IP address, which GitHub logs for security, and the technical data your browser sends</td></tr>
-          <tr><td>The street map is shown</td><td>The <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation</a> and its server network</td><td>Your IP address, browser type, the address of this site and the map area you are viewing</td></tr>
+          <tr><td>You choose to see the street map</td><td>The <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation</a> and its server network</td><td>Your IP address, browser type, the address of this site and the map area you are viewing</td></tr>
           <tr><td>You search for something that isn't in our list of places and press Enter</td><td>Nominatim, the OpenStreetMap Foundation's search service</td><td>The text you searched for and the data above</td></tr>
           <tr><td>You choose the "Satellite image" layer</td><td><a href="https://www.nasa.gov/privacy">NASA</a>, a US public agency</td><td>Your IP address, browser type, the address of this site and the map area you are viewing</td></tr>
         </tbody>
       </table></div>
       <p>While you type in the search box, suggestions come from our own list and nothing leaves your browser. We don't ask for your location.</p>
       <p>These services decide for themselves how they use the data and how long they keep it. Their policies have the details. Links to news and other sites open only if you select them, and those sites' own rules apply there.</p>
+      <h2>Your choice: the street map</h2>
+      <p>The street map loads only with your consent. You can give or withdraw it here at any time. Withdrawing it doesn't affect what happened before.</p>
+      <p class="buttons choices"><button type="button" data-choice="yes">Show the street map</button><button type="button" data-choice="no">No street map</button></p>
       <h2>Why, and on what legal basis</h2>
-      <p>The site and the map can't be shown without these connections. The legal basis is our legitimate interest in offering the public a working and secure map about fires, under Article 6(1)(f) of the <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=en">GDPR</a>. You don't have to give us any data, and we make no automated decisions about you.</p>
+      <ul>
+        <li><strong>The street map:</strong> your consent, under Article 6(1)(a) of the <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=en">GDPR</a>. If you refuse, the rest of the site works the same.</li>
+        <li><strong>Hosting the site, searching for an address and the satellite image:</strong> our legitimate interest in offering the public a working and secure map about fires, under Article 6(1)(f). The search and the image send data only when you use them.</li>
+      </ul>
+      <p>You don't have to give us any data, and we make no automated decisions about you.</p>
       <h2>Data that leaves the European Union</h2>
       <ul>
         <li>GitHub may process data in the US. The company states that it is certified under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">EU-US Data Privacy Framework</a>.</li>
@@ -290,7 +319,7 @@
         <li>NASA is in the US and isn't part of that framework. Your browser connects to NASA only if you choose the satellite image layer.</li>
       </ul>
       <h2>What stays in your browser</h2>
-      <p>If you switch language, your choice is saved in your browser under the name <code>lang</code> until you clear the site's data. It isn't sent to us. It is needed for something you asked for, so the law doesn't require a consent banner (Article 4(6) of Romanian <a href="https://legeaz.net/legea-506-2004-prelucrare-date-caracter-personal/articolul-4">Law 506/2004</a>).</p>
+      <p>Two choices are saved in your browser until you change them or clear the site's data: the language, under the name <code>lang</code>, and the street map, under the name <code>streetMap</code>. They aren't sent to us. They are needed for things you asked for, so the law doesn't require separate consent to save them (Article 4(6) of Romanian <a href="https://legeaz.net/legea-506-2004-prelucrare-date-caracter-personal/articolul-4">Law 506/2004</a>).</p>
       <h2>If you write to us</h2>
       <p>We use your address and message only to answer you. We delete them at most 12 months after the conversation ends, unless the law requires us to keep them longer.</p>
       <h2>People and places on the map</h2>

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Keep collected data on its own branch, so that main stays free of automatic commits.
-#   data_branch.sh restore   replace data/fires, data/air and data/weather with the copies on the branch
+#   data_branch.sh restore   replace the collected data folders with the copies on the branch
 #   data_branch.sh save      publish these folders as the branch's only commit
 # Used by GitHub Actions. You do not need it on your own computer.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ref=refs/heads/fire-data
-folders=(data/fires data/air data/weather)
+folders=(data/fires data/air data/weather data/places)
 
 # Status 2 means that the branch does not exist. Any other failure must stop the run:
 # continuing would replace the collected history with the older copy on main.

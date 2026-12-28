@@ -15,8 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INTERVAL = timedelta(minutes=15)
-# The air quality and weather collectors decide themselves whether new data is due.
-COLLECTORS = ("collect_fires", "collect_measurements", "collect_model", "collect_weather")
+# The other collectors decide themselves whether new data is due.
+COLLECTORS = ("collect_fires", "collect_measurements", "collect_model", "collect_weather", "collect_smoke_air", "collect_places")
 
 
 class Handler(SimpleHTTPRequestHandler):

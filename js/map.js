@@ -3,8 +3,9 @@ import { contextFor } from './context.js';
 import { CONFIDENCE, ROMANIA_BOUNDS } from './config.js';
 import { loadConditions } from './data.js';
 import { radiusFor } from './filters.js';
-import { el, localTime, megawatts, number, utcTime } from './format.js';
+import { distance, el, localTime, megawatts, number, utcTime } from './format.js';
 import { pick, t } from './i18n.js';
+import { localityOf, placeName } from './places.js';
 import { blowsTo, compass, isSteady, sector } from './wind.js';
 
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -12,7 +13,7 @@ const OSM_CREDIT = `&copy; ${t('osmCredit')}`;
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 
 let context = null; // news and known sites, once loaded
-let map, fires, footprint, smoke, smokeId, closed = 0, areaCircle, searchMarker;
+let map, streets, plain, fires, footprint, smoke, smokeId, closed = 0, areaCircle, searchMarker;
 const markers = new Map();
 const mobile = () => window.matchMedia('(max-width: 760px)').matches;
 // Keep fitted content clear of the side panel.
@@ -40,7 +41,8 @@ export function bindBuilt(layer, build) {
   return layer;
 }
 
-export function createMap(node) {
+/** `showStreets` is the visitor's choice, and `chosen(value)` reports a new one made in the layer list. */
+export function createMap(node, showStreets, chosen) {
   map = L.map(node, { zoomControl: false, preferCanvas: true, zoomSnap: 0.5, minZoom: 5, maxZoom: 18 });
   map.fitBounds(ROMANIA_BOUNDS, padding());
   L.control.zoom({ position: 'topright', zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut') }).addTo(map);
@@ -48,25 +50,37 @@ export function createMap(node) {
   map.attributionControl.setPrefix(`<a href="#privacy">${t('privacy')}</a> | <a href="https://leafletjs.com">Leaflet</a>`);
   map.attributionControl.addAttribution(t('firesCredit') + ': <a href="https://firms.modaps.eosdis.nasa.gov/">NASA FIRMS</a>');
 
-  const dark = L.tileLayer(OSM, { attribution: OSM_CREDIT, className: 'dark-tiles', maxZoom: 19 }).addTo(map);
+  streets = L.tileLayer(OSM, { attribution: OSM_CREDIT, className: 'dark-tiles', maxZoom: 19 });
+  plain = L.layerGroup(); // borders and detections only, nothing from outside
+  const light = L.tileLayer(OSM, { attribution: OSM_CREDIT, maxZoom: 19 });
+  (showStreets ? streets : plain).addTo(map);
   const day = yesterday();
   const layers = L.control.layers({
-    [t('darkMap')]: dark,
-    [t('standardMap')]: L.tileLayer(OSM, { attribution: OSM_CREDIT, maxZoom: 19 }),
+    [t('darkMap')]: streets,
+    [t('standardMap')]: light,
     [t('imagery', { day })]: L.tileLayer(
       `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${day}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
       { maxNativeZoom: 9, maxZoom: 18, attribution: t('imageryCredit') + ': <a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a>' }),
+    [t('plainMap')]: plain,
   }, {}, { position: 'topright' }).addTo(map);
 
   fires = L.layerGroup().addTo(map);
   layers.addOverlay(fires, t('overlay'));
   node.querySelector('.leaflet-control-layers-toggle').title = t('layers');
+  map.on('baselayerchange', ({ layer }) => { if ([streets, light, plain].includes(layer)) chosen(layer !== plain); });
   map.on('popupclose', () => { footprint?.remove(); closed = Date.now(); node.classList.remove('has-popup'); });
   // The popup covers part of the smoke area, so the area stays until the next click or popup.
   map.on('popupopen', () => smoke?.remove());
   map.on('click', () => { if (Date.now() - closed > 300) smoke?.remove(); });
   map.on('popupopen', () => node.classList.add('has-popup')); // on phones the controls would cover its close button
   return map;
+}
+
+/** Show the street map, or remove every background that comes from outside. */
+export function setStreets(show) {
+  map.eachLayer((layer) => { if (layer instanceof L.TileLayer) layer.remove(); });
+  if (show) plain.remove();
+  (show ? streets : plain).addTo(map);
 }
 
 export function addCounties(geojson) {
@@ -83,7 +97,6 @@ function markerStyle({ confidence, frp_mw }) {
   return { radius, color, weight: 2, fillColor: color, fillOpacity: .08, dashArray: confidence === 'unknown' ? '3 3' : null };
 }
 
-const distance = (km) => (km < 1 ? `${Math.round(km * 100) * 10} m` : `${number(km, 1)} km`);
 const span = (minutes) => (minutes < 90 ? t('minutes', { n: minutes }) : t('hours', { n: Math.round(minutes / 60) }));
 const outside = (href, textContent) => el('a', { href, textContent, target: '_blank', rel: 'noopener' });
 
@@ -130,6 +143,7 @@ async function windAt(feature, box) {
   box.append(
     el('p', {}, el('span', { className: 'tag modelled', textContent: t('modelled') }), `${text}. ${localTime(hour)}.`),
     el('p', {}, el('span', { className: 'tag modelled', textContent: t('estimated') }), isSteady(speed) ? t('smokeTowards', { to: t(compass(blowsTo(from))) }) : t('smokeCalm')),
+    ...(smokeLayer.has(id) ? [el('p', {}, el('button', { type: 'button', className: 'link', textContent: t('smokeMore'), onclick: () => smokeLayer.open(id) }))] : []),
     el('p', { className: 'fine' }, `${t('smokeLimits')} ${t('windSource')}`, outside('https://open-meteo.com/', 'Open-Meteo')));
   return found;
 }
@@ -140,11 +154,21 @@ export function contextLabel(feature) {
   const { reports, site } = contextFor(feature, context);
   return reports.length ? t('news', { what: pick(reports[0].report.what) }) : site ? pick(site.name) : '';
 }
-export const setContext = (value) => { context = value; };
+let contextReady;
+const contextLoaded = new Promise((resolve, reject) => { contextReady = { resolve, reject }; });
+contextLoaded.catch(() => {}); // reported by whoever loads it
+export const setContext = (value) => { context = value; contextReady.resolve(); };
+export const contextFailed = (error) => contextReady.reject(error);
+/** Resolves to a test for detections at a known hot site. Without the list of sites it fails: guessing would call a plant a fire. */
+export const knownSite = () => contextLoaded.then(() => (feature) => Boolean(contextFor(feature, context).site));
+
+let smokeLayer = { has: () => false, open: () => {} }; // set by smokemap.js
+export const setSmokeLayer = (value) => { smokeLayer = value; };
 
 function popup(feature) {
   const p = feature.properties;
   const [lon, lat] = feature.geometry.coordinates;
+  const place = localityOf(feature);
   const rows = [
     [t('detected'), localTime(p.acquired_at)],
     ['', utcTime(p.acquired_at)],
@@ -164,7 +188,8 @@ function popup(feature) {
   });
   return el('div', { className: 'popup' },
     el('h3', { textContent: t('anomaly') }),
-    el('p', { className: 'where', textContent: p.near_border ? t('nearBorder', { county: p.county }) : p.county }),
+    ...(place ? [el('p', { className: 'place', textContent: t('fromPlace', { km: distance(place.km), place: placeName(place) }) })] : []),
+    el('p', { className: 'where', textContent: p.near_border ? t('nearBorder', { county: p.county }) : p.county === 'București' ? p.county : t('inCounty', { county: p.county }) }),
     background(feature),
     el('section', { className: 'background wind-then' }),
     list,
@@ -191,7 +216,8 @@ export function drawFires(features) {
       const box = opened.getElement().querySelector('.wind-then');
       const wind = await windAt(feature, box);
       if (!box.isConnected) return; // closed or replaced in the meantime
-      const outline = wind && sector(lat, lon, wind);
+      const site = context && contextFor(feature, context).site; // probably a plant, so no smoke area
+      const outline = wind && !site && !smokeLayer.has(p.id) && sector(lat, lon, wind);
       smoke?.remove();
       if (outline) {
         smokeId = p.id;
@@ -234,4 +260,5 @@ export function showPlace(lat, lon, label, zoom = 13) {
   map.setView([lat, lon], zoom);
 }
 
+export const showBounds = (bounds) => map.fitBounds(bounds, { ...padding(), animate: false });
 export const refreshSize = () => map.invalidateSize();

@@ -1,5 +1,5 @@
 # Collects fire, air quality and wind data and publishes the site, about every 15 minutes.
-# Setup steps are in README.md, "Publish on GitHub Pages".
+# Setup steps are in MANUAL.md, "Publish it on GitHub Pages".
 name: Update and publish
 
 on:
@@ -98,6 +98,17 @@ jobs:
         if: steps.setup.outputs.ready
         continue-on-error: true
         run: python3 -m pipeline.collect_weather
+
+      # After the wind, which it needs.
+      - name: Collect modelled air near detections
+        if: steps.setup.outputs.ready
+        continue-on-error: true
+        run: python3 -m pipeline.collect_smoke_air
+
+      - name: Find the localities of new detections
+        if: steps.setup.outputs.ready
+        continue-on-error: true
+        run: python3 -m pipeline.collect_places
 
       - name: Save collected data
         if: steps.setup.outputs.ready

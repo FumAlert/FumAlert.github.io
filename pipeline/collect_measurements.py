@@ -28,7 +28,7 @@ POLLUTANTS = {6001: ("pm25", "PM2.5", "ug.m-3"), 5: ("pm10", "PM10", "ug.m-3"),
               10: ("co", "CO", "mg.m-3"), 7: ("o3", "O3", "ug.m-3")}
 UNITS = {key: "mg/m³" if unit.startswith("mg") else "µg/m³" for key, _, unit in POLLUTANTS.values()}
 # Hourly times come in UTC+01. The station list says UTC+02, but the daily ozone cycle
-# fits UTC+01 and so does the euroaq package. See DATA_SOURCES.md.
+# fits UTC+01 and so does the euroaq package. See MANUAL.md, "Station measurements".
 EEA_TIME = timezone(timedelta(hours=1))
 KEEP = timedelta(days=30)
 REVISED = timedelta(days=3)  # recent hours are asked for again, because they can be corrected

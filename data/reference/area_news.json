@@ -1,0 +1,36 @@
+{
+ "notes": "Researched by hand. Reports about a watched place that are not tied to a satellite detection. Name who said it, and link the source.",
+ "searched_at": "2026-12-22T16:45:00Z",
+ "reports": [
+  {
+   "area": "sintesti",
+   "published_at": "2026-09-24T13:03:00Z",
+   "publisher": "Știrile ProTV",
+   "url": "https://stirileprotv.ro/stiri/actualitate/se-cere-stare-de-alerta-in-bucuresti-din-cauza-arderilor-ilegale-de-la-sintesti-buzoianu-solicita-monitorizare-permanenta.html",
+   "summary": {
+    "ro": "Ministerul Mediului a cerut stare de alertă din cauza arderilor ilegale de deșeuri de la Sintești.",
+    "en": "The Environment Ministry asked for a state of alert because of illegal waste burning in Sintești."
+   }
+  },
+  {
+   "area": "sintesti",
+   "published_at": "2026-08-19T20:30:00Z",
+   "publisher": "Adevărul",
+   "url": "https://adevarul.ro/stiri-locale/bucuresti/ard-iar-deseuri-in-sintesti-fumul-se-indreapta-2550983.html",
+   "summary": {
+    "ro": "Asociația „Iar Miroase” a anunțat că ard deșeuri în Sintești. Pompierii au confirmat că intervin.",
+    "en": "The association “Iar Miroase” reported waste burning in Sintești. Firefighters confirmed that they were responding."
+   }
+  },
+  {
+   "area": "sintesti",
+   "published_at": "2026-05-25T17:54:00Z",
+   "publisher": "Europa FM",
+   "url": "https://www.europafm.ro/11-tone-cupru-confiscate-sintesti-razie-garda-de-mediu/",
+   "summary": {
+    "ro": "Garda de Mediu a anunțat controale la Sintești, după o lună de filmări cu drona în care a observat și arderi de deșeuri.",
+    "en": "The Environmental Guard announced checks in Sintești, after a month of drone footage that also showed waste burning."
+   }
+  }
+ ]
+}

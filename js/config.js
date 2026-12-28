@@ -2,8 +2,8 @@
 // Who runs the site, shown on the privacy page. Name and email are required by law.
 // `python3 -m pipeline.check_publish` fails until both are filled in. Address is optional.
 export const OPERATOR = {
-  name: '',
-  email: '',
+  name: 'Mike',
+  email: 'BestiaCarpatina@proton.me',
   address: '',
 };
 
@@ -15,13 +15,13 @@ export const STALE_HOURS = 6;
 export const TIME_ZONE = 'Europe/Bucharest';
 export const ROMANIA_BOUNDS = [[43.6, 20.2], [48.3, 29.8]];
 
-// An area is a list of counties or a circle.
+// An area is a list of counties or a circle. Circles have a `name` and their own status in the panel.
 export const AREAS = [
   { id: 'ro', label: { ro: 'Toată România', en: 'All of Romania' } },
   { id: 'bif', label: { ro: 'București și Ilfov', en: 'Bucharest and Ilfov' }, counties: ['București', 'Ilfov'] },
   { id: 'if', label: { ro: 'Doar Ilfov', en: 'Ilfov only' }, counties: ['Ilfov'] },
-  { id: 'sintesti', label: { ro: 'Sintești, pe o rază de 5 km', en: 'Sintești, 5 km radius' }, center: [44.3005, 26.1213], radiusKm: 5 },
-  { id: 'vidra', label: { ro: 'Vidra, pe o rază de 5 km', en: 'Vidra, 5 km radius' }, center: [44.2606, 26.1697], radiusKm: 5 },
+  { id: 'sintesti', name: 'Sintești', label: { ro: 'Sintești, pe o rază de 5 km', en: 'Sintești, 5 km radius' }, center: [44.3005, 26.1213], radiusKm: 5 },
+  { id: 'vidra', name: 'Vidra', label: { ro: 'Vidra, pe o rază de 5 km', en: 'Vidra, 5 km radius' }, center: [44.2606, 26.1697], radiusKm: 5 },
 ];
 
 export const CONFIDENCE = {

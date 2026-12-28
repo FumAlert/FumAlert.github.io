@@ -39,7 +39,7 @@ test('every page exists in both languages', () => {
 test('the privacy page names every outside host the browser may contact', () => {
   const policy = html.match(/Content-Security-Policy" content="([^"]*)"/)[1];
   const hosts = [...new Set(policy.match(/https:\/\/[^\s;]+/g))].sort();
-  // Adding a host means updating the privacy page, in both languages, and GDPR.md first.
+  // Adding a host means updating the privacy page, in both languages, and MANUAL.md first.
   assert.deepEqual(hosts, ['https://gibs.earthdata.nasa.gov', 'https://nominatim.openstreetmap.org', 'https://tile.openstreetmap.org']);
   const page = html.slice(html.indexOf('id="view-privacy"'));
   for (const name of ['GitHub Pages', 'OpenStreetMap', 'Nominatim', 'NASA']) assert.equal(page.split('<article lang="en"').filter((part) => part.includes(name)).length, 2, name);
